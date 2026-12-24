@@ -57,6 +57,16 @@ pub fn apply_scaled(e: &EffectInstance, a: &Image, b: &Image, p: f32, scale: f32
     if p >= 1.0 {
         return b.clone();
     }
+    if filmcraft_driftfx::builtin::has(e.effect.as_str()) {
+           return crate::drift_bridge::apply(
+               filmcraft_driftfx::builtin::global(),
+               e.effect.as_str(),
+               &filmcraft_driftfx::Easing::Linear,
+               a,
+               b,
+               p,
+           );
+       }
     if let Some(img) = legacy::apply(e, a, b, p) {
         return img;
     }
