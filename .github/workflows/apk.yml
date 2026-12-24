@@ -27,6 +27,9 @@ jobs:
       - name: cargo-ndk
         run: cargo install cargo-ndk --version 4.1.2 --locked
 
+      - name: Probar motor Drift (transiciones)
+        run: cargo test -p filmcraft-driftfx
+
       - uses: Swatinem/rust-cache@v2
       - uses: gradle/actions/setup-gradle@v4
 
