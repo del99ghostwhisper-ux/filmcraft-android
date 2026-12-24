@@ -10,6 +10,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 pub mod cpu;
+pub mod builtin;
 
 /// The nine ids older project files already reference (Drift keeps them too).
 pub const LEGACY_IDS: [&str; 9] = [
