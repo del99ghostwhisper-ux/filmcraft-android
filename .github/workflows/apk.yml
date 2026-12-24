@@ -18,10 +18,12 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
-      - name: SDK 37 + NDK
+      - name: Licencias y SDK 37 + NDK
         run: |
-          sdkmanager "platforms;android-37" "ndk;29.0.14206865"
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDK" --install "cmdline-tools;latest" > /dev/null 2>&1 || true
+          yes | "$SDK" --licenses > /dev/null 2>&1 || true
+          yes | "$SDK" --install "platforms;android-37" "ndk;29.0.14206865"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> $GITHUB_ENV
 
       - name: Targets Rust
