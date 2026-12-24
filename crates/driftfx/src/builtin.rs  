@@ -45,3 +45,4 @@ mod tests {
         assert!(!has("not_a_drift_id"));
     }
 }
+// Force rebuild
