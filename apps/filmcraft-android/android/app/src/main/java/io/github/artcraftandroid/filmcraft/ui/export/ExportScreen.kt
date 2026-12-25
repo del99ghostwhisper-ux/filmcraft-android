@@ -135,7 +135,10 @@ fun ExportScreen(vm: AppViewModel) {
                     }
                     is ExportPhase.Done -> {
                         Text("Saved to your phone's Movies folder.", style = FcType.BodySmall, color = Fc.Detail, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                        PrimaryButton("Share", { vm.share(phase.uri) }, tag = "export_share_button")
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                            Box(Modifier.weight(1f)) { PrimaryButton("Hecho", { vm.finishExport() }, tag = "export_done_button") }
+                            Box(Modifier.weight(1f)) { PrimaryButton("Share", { vm.share(phase.uri) }, tag = "export_share_button") }
+                        }
                     }
                     is ExportPhase.Failed -> {
                         Text(phase.message, style = FcType.Body, color = Fc.Negative, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
