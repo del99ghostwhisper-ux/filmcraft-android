@@ -133,8 +133,9 @@ fun TextInputStrip(ed: EditorController, panel: Panel.TextInput, modifier: Modif
                    modifier = Modifier
                        .size(48.dp)
                        .clip(RoundedCornerShape(8.dp))
-                       .background(Fc.Raised),
+                       .background(Fc.Raised)
                        .clickable { showPresets = !showPresets },
+                       
                    contentAlignment = Alignment.Center
                ) {
                    Text("integrado", style = FcType.Body, color = Fc.Title)
