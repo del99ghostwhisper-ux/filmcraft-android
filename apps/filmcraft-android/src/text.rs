@@ -323,6 +323,31 @@ const PRESETS: &[Preset] = &[
     },
     Preset { id: "sunny", name: "Sunny", font: "Inter", font_style: "Bold", color: 0xffff_d60a, background: None, stroke: Some(0xff1a_1a1a), shadow: true },
     Preset { id: "soft", name: "Soft", font: "Inter", font_style: "Medium", color: 0xff1b_1b1b, background: Some(0xccff_f4e6), stroke: None, shadow: false },
+    // ---- Drift-Inspired Styles ----
+    Preset { id: "glitch", name: "Glitch", font: "JetBrains Mono", font_style: "Bold", color: 0xff00ffff, background: Some(0xff000000), stroke: Some(0xffff0000), shadow: true },
+    Preset { id: "comic", name: "Comic", font: "Bebas Neue", font_style: "Bold", color: 0xffffff00, background: Some(0xff000000), stroke: Some(0xff000000), shadow: true },
+    Preset { id: "fire", name: "Fire", font: "Archivo Black", font_style: "Regular", color: 0xffff4500, background: None, stroke: Some(0xffff0000), shadow: true },
+    Preset { id: "ice", name: "Ice", font: "Inter", font_style: "Bold", color: 0xff00ffff, background: Some(0xff000080), stroke: None, shadow: true },
+    Preset { id: "candy", name: "Candy", font: "Inter", font_style: "Bold", color: 0xffff69b4, background: None, stroke: Some(0xffff1493), shadow: false },
+    Preset { id: "sticker", name: "Sticker", font: "Inter", font_style: "Bold", color: 0xffffffff, background: Some(0xffff6b6b), stroke: Some(0xff000000), shadow: true },
+    Preset { id: "rainbow_wave", name: "Rainbow wave", font: "Bebas Neue", font_style: "Regular", color: 0xffff0000, background: None, stroke: None, shadow: false },
+    Preset { id: "cinematic", name: "Cinematic", font: "Noto Serif", font_style: "Regular", color: 0xffd4af37, background: None, stroke: None, shadow: true },
+    Preset { id: "shimmer", name: "Shimmer", font: "Inter", font_style: "Light", color: 0xffe0e0e0, background: None, stroke: None, shadow: true },
+    Preset { id: "sketch", name: "Sketch", font: "Caveat", font_style: "Regular", color: 0xff000000, background: None, stroke: None, shadow: false },
+    Preset { id: "editorial", name: "Editorial", font: "Noto Serif", font_style: "Italic", color: 0xff333333, background: None, stroke: None, shadow: false },
+    Preset { id: "one_word_colour", name: "One word colour", font: "Inter", font_style: "Bold", color: 0xffff0000, background: None, stroke: None, shadow: false },
+    Preset { id: "word_background", name: "Word background", font: "Inter", font_style: "Bold", color: 0xffffffff, background: Some(0xffff0000), stroke: None, shadow: false },
+    Preset { id: "sentence_background", name: "Sentence background", font: "Inter", font_style: "Regular", color: 0xffffffff, background: Some(0xffffc107), stroke: None, shadow: false },
+    Preset { id: "karaoke_pop", name: "Karaoke pop", font: "Inter", font_style: "Bold", color: 0xffffff00, background: None, stroke: None, shadow: true },
+    Preset { id: "karaoke_highlight", name: "Karaoke highlight", font: "Inter", font_style: "Bold", color: 0xffffffff, background: Some(0xff00ff00), stroke: None, shadow: false },
+    Preset { id: "mirage", name: "Mirage", font: "Inter", font_style: "Light", color: 0xff00ffff, background: None, stroke: None, shadow: true },
+    Preset { id: "underline", name: "Underline", font: "Noto Serif", font_style: "Regular", color: 0xffffffff, background: None, stroke: Some(0xffff0000), shadow: false },
+    Preset { id: "bulky", name: "Bulky", font: "Archivo Black", font_style: "Regular", color: 0xffffffff, background: Some(0xff000000), stroke: None, shadow: true },
+    Preset { id: "word_outline", name: "Word outline", font: "Inter", font_style: "Bold", color: 0xffffffff, background: None, stroke: Some(0xff000000), shadow: false },
+    Preset { id: "gold", name: "Gold", font: "Noto Serif", font_style: "Bold", color: 0xffffd700, background: None, stroke: None, shadow: true },
+    Preset { id: "chrome", name: "Chrome", font: "Inter", font_style: "Bold", color: 0xffc0c0c0, background: None, stroke: Some(0xff000000), shadow: true },
+    Preset { id: "retro_3d", name: "Retro 3D", font: "Archivo Black", font_style: "Regular", color: 0xffff6b6b, background: None, stroke: Some(0xff000000), shadow: true },
+
 ];
 
 pub(crate) fn presets() -> Vec<PresetInfo> {
@@ -346,6 +371,7 @@ pub(crate) fn preset_style(id: &str, own: &TextStyle) -> Option<TextStyle> {
 /// The style a text clip had before any preset: the phone's plain default.
 pub(crate) fn plain_style(own: &TextStyle) -> TextStyle {
     TextStyle { font: "Inter".into(), font_style: "SemiBold".into(), color: 0xffff_ffff, background: None, stroke: None, shadow: false, ..own.clone() }
+
 }
 
 /// The font families text can use, sorted.
