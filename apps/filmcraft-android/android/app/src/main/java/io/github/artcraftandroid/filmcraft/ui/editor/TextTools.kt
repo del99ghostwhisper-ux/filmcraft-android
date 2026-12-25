@@ -208,7 +208,7 @@ fun TextStylePanel(ed: EditorController, c: ClipInfo, close: () -> Unit, modifie
 private fun PresetsTab(ed: EditorController, c: ClipInfo, st: TextStyle, apply: (TextStyle) -> Unit) {
     val presets = remember { textPresets() }
     val styles by produceState<List<Pair<String, TextStyle>>>(emptyList(), c.id) {
-        value = (listOf("") + presets.map { it.id }).mapNotNull { id ->
+        value = (listOf("") + presets.map { it.name }).mapNotNull { id ->
             runCatching { ed.engine.command { textPresetStyle(c.id, id) } }.getOrNull()?.let { id to it }
         }
     }
