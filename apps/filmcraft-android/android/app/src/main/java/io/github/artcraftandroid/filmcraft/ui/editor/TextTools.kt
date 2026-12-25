@@ -201,6 +201,7 @@ fun TextStylePanel(ed: EditorController, c: ClipInfo, close: () -> Unit, modifie
                 StyleTab.Font -> FontTab(ed, st) { update(it) }
                 StyleTab.Color -> ColorTab(st) { s, merge -> update(s, merge) }
                 StyleTab.Layout -> LayoutTab(st) { s, merge -> update(s, merge) }
+                else -> { /* TODO: add EffectsTab and AnimationTab */ }
             }
         }
     }
