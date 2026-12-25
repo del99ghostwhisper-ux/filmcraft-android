@@ -158,8 +158,10 @@ fun TextInputStrip(ed: EditorController, panel: Panel.TextInput, modifier: Modif
     LaunchedEffect(panel) { runCatching { focus.requestFocus() } }
 }
 
-private enum class StyleTab(val label: String) { Presets("Presets"), Font("Font"), Color("Color"), Layout("Layout") }
+private enum class StyleTab(val label: String) {
+    Presets("Presets"), Font("Font"), Color("Color"), Layout("Layout"), Effects("Effects"), Animation("Animation") }
 
+    
 /** Text ▸ Style: presets, fonts, colours, alignment and width. */
 @Composable
 fun TextStylePanel(ed: EditorController, c: ClipInfo, close: () -> Unit, modifier: Modifier = Modifier) {
