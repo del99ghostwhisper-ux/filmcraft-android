@@ -127,15 +127,17 @@ fun TextInputStrip(ed: EditorController, panel: Panel.TextInput, modifier: Modif
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),    
    ) {
+   var showPresets by remember { mutableStateOf(false) }
    // Preset button (placeholder - no functionality yet)
                Box(
                    modifier = Modifier
                        .size(48.dp)
                        .clip(RoundedCornerShape(8.dp))
                        .background(Fc.Raised),
+                       clickable { showPresets = !showPresets },
                    contentAlignment = Alignment.Center
                ) {
-                   Text("P", style = FcType.Body, color = Fc.Title)
+                   Text("integrado", style = FcType.Body, color = Fc.Title)
                }
                
                Spacer(Modifier.width(8.dp))
