@@ -350,6 +350,16 @@ pub(crate) fn video_transition_defs() -> Vec<EffectDef> {
             ),
         ),
         tr("stretch_wipe", "Stretch Wipe", WIPE, m, vec![direction(), num("stretch", "Stretch", 200.0, 2000.0, "px")]),
+        // ---- Drift ----
+        tr("crossfade", "Crossfade (Drift)", DRIFT, m, vec![]),
+        tr("dip", "Dip to Black (Drift)", DRIFT, m, vec![]),
+        tr("dip_white", "Dip to White (Drift)", DRIFT, m, vec![]),
+        tr("wipe_left", "Wipe Left (Drift)", DRIFT, m, vec![]),
+        tr("wipe_right", "Wipe Right (Drift)", DRIFT, m, vec![]),
+        tr("wipe_up", "Wipe Up (Drift)", DRIFT, m, vec![]),
+        tr("wipe_down", "Wipe Down (Drift)", DRIFT, m, vec![]),
+        tr("push_left", "Push Left (Drift)", DRIFT, m, vec![]),
+        tr("zoom_in", "Zoom In (Drift)", DRIFT, m, vec![]),
         // ---- Legacy ----
         tr("additive_dissolve_legacy", "Additive Dissolve (Legacy)", LEGACY_VIDEO_TRANSITIONS, A, vec![]),
         tr("barn_doors", "Barn Doors", LEGACY_VIDEO_TRANSITIONS, A, with(vec![ch("orientation", "Orientation", AXIS_OPTS, 1)], border())),
