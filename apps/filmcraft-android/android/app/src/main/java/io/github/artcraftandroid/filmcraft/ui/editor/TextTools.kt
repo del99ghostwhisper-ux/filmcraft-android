@@ -125,8 +125,24 @@ fun TextInputStrip(ed: EditorController, panel: Panel.TextInput, modifier: Modif
             .padding(12.dp)
             .testTag("text_input_field"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+        horizontalArrangement = Arrangement.spacedBy(8.dp),    
+   ) {
+   // Preset button (placeholder - no functionality yet)
+               Box(
+                   modifier = Modifier
+                       .size(48.dp)
+                       .clip(RoundedCornerShape(8.dp))
+                       .background(Fc.Raised),
+                   contentAlignment = Alignment.Center
+               ) {
+                   Text("P", style = FcType.Body, color = Fc.Title)
+               }
+               
+               Spacer(Modifier.width(8.dp))
+
+
+  
+        
         BasicTextField(
             value = text,
             onValueChange = { text = it },
