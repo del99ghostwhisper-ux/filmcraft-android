@@ -93,6 +93,7 @@ import io.github.artcraftandroid.filmcraft.ui.glyph
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.widthIn
 
+
 /** The strip on top of the keyboard where text is typed: a field and a round check. */
 @Composable
 fun TextInputStrip(ed: EditorController, panel: Panel.TextInput, modifier: Modifier = Modifier) {
@@ -117,7 +118,20 @@ fun TextInputStrip(ed: EditorController, panel: Panel.TextInput, modifier: Modif
         }
         ed.panel = null
     }
-    Row(
+
+    var showPresets by remember { mutableStateOf(false) }
+
+    val clipInfo = remember(panel.clip, ed.timeline?.revision) {
+        panel.clip?.let { id -> ed.timeline?.lanes?.flatMap { it.clips }?.firstOrNull { it.id == id } }
+    }
+    val loadedStyle by produceState<TextStyle?>(null, clipInfo?.id, ed.timeline?.revision) {
+        if (clipInfo != null) value = ed.textStyle(clipInfo.id)
+    }
+    var clipStyle by remember(clipInfo?.id) { mutableStateOf<TextStyle?>(null) }
+    LaunchedEffect(loadedStyle) { if (loadedStyle != null) clipStyle = loadedStyle }
+    val st = clipStyle
+
+    Column(
         modifier
             .fillMaxWidth()
             .imePadding()
@@ -126,71 +140,84 @@ fun TextInputStrip(ed: EditorController, panel: Panel.TextInput, modifier: Modif
             .background(Fc.Panel)
             .padding(12.dp)
             .testTag("text_input_field"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),    
-   ) {
-   var showPresets by remember { mutableStateOf(false) }
-   // Preset button (placeholder - no functionality yet)
-               Box(
-                   modifier = Modifier
-                       .height(48.dp)
-                       .widthIn(min = 72.dp)
-                       .offset(y = 5.dp)
-                       .clip(RoundedCornerShape(8.dp))
-                       .background(Fc.Raised)
-                       .clickable { showPresets = !showPresets },
-                       
-                   contentAlignment = Alignment.Center
-               ) {
-                   Text("integrado", style = FcType.Body, color = Fc.Title,
-                        maxLines = 1,softWrap = false                   
-                             )
-               }
-               
-               Spacer(Modifier.width(8.dp))
+    ) {
+        if (showPresets && clipInfo != null && st != null) {
+            Box(Modifier.fillMaxWidth().height(252.dp)) {
+                PresetsTab(ed, clipInfo, st) { newStyle ->
+                    clipStyle = newStyle
+                    ed.setTextStyle(clipInfo.id, newStyle, false)
+                }
+            }
+            HorizontalDivider(color = Fc.Divider, thickness = 1.dp)
+            Spacer(Modifier.height(8.dp))
+        }
 
-
-  
-        
-        BasicTextField(
-            value = text,
-            onValueChange = { text = it },
-            textStyle = UiTextStyle(fontFamily = Inter, fontSize = 17.sp, color = Fc.Title),
-            cursorBrush = SolidColor(Fc.Title),
-            // Return starts a new line; the check button adds the text
-            maxLines = 4,
-            modifier = Modifier
-                .weight(1f)
-                .heightIn(min = 36.dp)
-                .border(1.dp, Fc.Divider, RoundedCornerShape(12.dp))
-                .padding(horizontal = 14.dp, vertical = 7.dp)
-                .focusRequester(focus),
-        )
-        // a 32 dp button in a 48 dp touch area
-        Box(
-            Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .clickable(role = Role.Button) { done() }
-                .semantics { contentDescription = "Done" },
-            contentAlignment = Alignment.Center,
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Box(Modifier.size(32.dp).clip(CircleShape).background(Fc.Accent), contentAlignment = Alignment.Center) {
-                GlyphIcon(LucideIcons.Check.glyph(), Color.White, size = 18.dp)
+            Box(
+                modifier = Modifier
+                    .height(48.dp)
+                    .widthIn(min = 72.dp)
+                    .offset(y = 5.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Fc.Raised)
+                    .clickable { showPresets = !showPresets },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    "integrado",
+                    style = FcType.Body,
+                    color = Fc.Title,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+
+            Spacer(Modifier.width(8.dp))
+
+            BasicTextField(
+                value = text,
+                onValueChange = { text = it },
+                textStyle = UiTextStyle(fontFamily = Inter, fontSize = 17.sp, color = Fc.Title),
+                cursorBrush = SolidColor(Fc.Title),
+                maxLines = 4,
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 36.dp)
+                    .border(1.dp, Fc.Divider, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 14.dp, vertical = 7.dp)
+                    .focusRequester(focus),
+            )
+
+            Box(
+                Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button) { done() }
+                    .semantics { contentDescription = "Done" },
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(Modifier.size(32.dp).clip(CircleShape).background(Fc.Accent), contentAlignment = Alignment.Center) {
+                    GlyphIcon(LucideIcons.Check.glyph(), Color.White, size = 18.dp)
+                }
             }
         }
     }
     LaunchedEffect(panel) { runCatching { focus.requestFocus() } }
 }
+    
 
 private enum class StyleTab(val label: String) {
-    Presets("Presets"), Font("Font"), Color("Color"), Layout("Layout"), Effects("Effects"), Animation("Animation") }
+    Font("Font"), Color("Color"), Layout("Layout"), Effects("Effects"), Animation("Animation") }
 
     
 /** Text ▸ Style: presets, fonts, colours, alignment and width. */
 @Composable
 fun TextStylePanel(ed: EditorController, c: ClipInfo, close: () -> Unit, modifier: Modifier = Modifier) {
-    var tab by remember { mutableStateOf(StyleTab.Presets) }
+    var tab by remember { mutableStateOf(StyleTab.Font) }
     val loaded by produceState<TextStyle?>(null, c.id, ed.timeline?.revision) { value = ed.textStyle(c.id) }
     var style by remember(c.id) { mutableStateOf<TextStyle?>(null) }
     LaunchedEffect(loaded) { if (loaded != null) style = loaded }
@@ -222,7 +249,7 @@ fun TextStylePanel(ed: EditorController, c: ClipInfo, close: () -> Unit, modifie
         // the same height on every tab
         Box(Modifier.fillMaxWidth().height(252.dp)) {
             when (tab) {
-                StyleTab.Presets -> PresetsTab(ed, c, st) { update(it) }
+               
                 StyleTab.Font -> FontTab(ed, st) { update(it) }
                 StyleTab.Color -> ColorTab(st) { s, merge -> update(s, merge) }
                 StyleTab.Layout -> LayoutTab(st) { s, merge -> update(s, merge) }
