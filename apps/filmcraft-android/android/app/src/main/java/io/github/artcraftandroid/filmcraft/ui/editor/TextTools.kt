@@ -90,6 +90,8 @@ import io.github.artcraftandroid.filmcraft.ui.SelectChip
 import io.github.artcraftandroid.filmcraft.ui.SliderRow
 import io.github.artcraftandroid.filmcraft.ui.ToolPanel
 import io.github.artcraftandroid.filmcraft.ui.glyph
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.widthIn
 
 /** The strip on top of the keyboard where text is typed: a field and a round check. */
 @Composable
@@ -131,14 +133,18 @@ fun TextInputStrip(ed: EditorController, panel: Panel.TextInput, modifier: Modif
    // Preset button (placeholder - no functionality yet)
                Box(
                    modifier = Modifier
-                       .size(48.dp)
+                       .height(48.dp)
+                       .widthIn(min = 72.dp)
+                       .offset(y = 5.dp)
                        .clip(RoundedCornerShape(8.dp))
                        .background(Fc.Raised)
                        .clickable { showPresets = !showPresets },
                        
                    contentAlignment = Alignment.Center
                ) {
-                   Text("integrado", style = FcType.Body, color = Fc.Title)
+                   Text("integrado", style = FcType.Body, color = Fc.Title,
+                        maxLines = 1,softWrap = false                   
+                             )
                }
                
                Spacer(Modifier.width(8.dp))
