@@ -1,5 +1,9 @@
 package io.github.artcraftandroid.filmcraft.ui.editor
 
+import org.json.JSONObject
+import org.json.JSONArray
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateListOf
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.Stable
@@ -48,6 +52,7 @@ sealed interface Panel {
     data object Opacity : Panel
     data object Filters : Panel
     data object Effects : Panel
+    data object Curve : Panel
     /** The transition between [from] and [to] (either empty at the ends). */
     data class Transitions(val from: ULong?, val to: ULong?) : Panel
     /** Typing text: a new clip ([clip] empty), editing one, or a caption's words ([caption]). */
@@ -475,6 +480,63 @@ class EditorController(
     fun extractAudioFromFile() {
         submenu = Submenu.None
         host.pick(PickKind.ExtractAudioVideo) { uris -> if (uris.isNotEmpty()) importAndAdd(uris, audio = true) }
+    }
+
+    // ---- keyframes locales (persistidos por proyecto) ----
+    val segmentCurves = mutableStateMapOf<Pair<ULong, Long>, MotionCurve>()
+    val keyframeMarks = mutableStateListOf<Pair<ULong, Long>>().also { loadKeyframes() }
+    private val keyframesFile get() = java.io.File(project.dir, "keyframes.json")
+
+    private fun loadKeyframes() {
+        runCatching {
+            val f = keyframesFile
+            if (!f.isFile) return
+            val j = JSONObject(f.readText())
+            keyframeMarks.clear()
+            val marks = j.optJSONArray("marks") ?: JSONArray()
+            for (i in 0 until marks.length()) {
+                val m = marks.getJSONObject(i)
+                keyframeMarks.add(m.getString("clip").toULong() to m.getLong("tick"))
+            }
+            segmentCurves.clear()
+            val curves = j.optJSONArray("curves") ?: JSONArray()
+            for (i in 0 until curves.length()) {
+                val c = curves.getJSONObject(i)
+                val pts = c.getJSONArray("pts")
+                val list = ArrayList<Pair<Float, Float>>(pts.length())
+                for (k in 0 until pts.length()) {
+                    val p = pts.getJSONArray(k)
+                    list.add(p.getDouble(0).toFloat() to p.getDouble(1).toFloat())
+                }
+                segmentCurves[c.getString("clip").toULong() to c.getLong("tick")] = MotionCurve(list)
+            }
+        }
+    }
+
+    fun saveKeyframesNow() {
+        runCatching {
+            val j = JSONObject()
+            val marks = JSONArray()
+            keyframeMarks.forEach { (cid, tick) -> marks.put(JSONObject().put("clip", cid.toString()).put("tick", tick)) }
+            j.put("marks", marks)
+            val curves = JSONArray()
+            segmentCurves.forEach { (k, c) ->
+                val pts = JSONArray()
+                c.pts.forEach { (x, y) -> pts.put(JSONArray().put(x.toDouble()).put(y.toDouble())) }
+                curves.put(JSONObject().put("clip", k.first.toString()).put("tick", k.second).put("pts", pts))
+            }
+            j.put("curves", curves)
+            keyframesFile.writeText(j.toString())
+        }
+    }
+
+    fun saveKeyframesSoon() = saveKeyframesNow()
+
+    fun toggleKeyframe() = withSelected { c ->
+        val tick = playhead.coerceIn(c.start, c.start + c.duration)
+        val mark = c.id to tick
+        if (!keyframeMarks.remove(mark)) keyframeMarks.add(mark)
+        saveKeyframesSoon()
     }
 
     // ---- clip tools ----

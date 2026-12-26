@@ -89,7 +89,6 @@ private data class TrimDrag(val clip: ULong, val head: Boolean, val delta: Long)
 /** A clip being moved: by how far in time and to which lane. */
 private data class MoveDrag(val clip: ULong, val dx: Float, val dy: Float)
 
-private val localKeyframeMarks = mutableStateListOf<Pair<ULong, Long>>()
 
 /** The timeline: a ruler, the lanes and the fixed playhead in the middle. */
 @Composable
@@ -102,7 +101,7 @@ fun Timeline(ed: EditorController, modifier: Modifier = Modifier, compact: Boole
     var move by remember { mutableStateOf<MoveDrag?>(null) }
     var scrollY by remember { mutableStateOf(0f) }
     val edState by rememberUpdatedState(ed)
-    val keyframeMarksSnapshot = localKeyframeMarks.toList()
+    val keyframeMarksSnapshot = ed.keyframeMarks.toList()
     BoxWithConstraints(modifier.background(Fc.Black).testTag("editor_timeline")) {
         val w = constraints.maxWidth.toFloat()
         val h = constraints.maxHeight.toFloat()
@@ -224,8 +223,37 @@ fun Timeline(ed: EditorController, modifier: Modifier = Modifier, compact: Boole
                         }
                     },
             ) {
-                drawTimeline(geo, ed, measurer, trim, move, keyframeMarksSnapshot)
+                drawTimeline(geo, ed, measurer, trim, move)
             }
+        // Overlay de diamantes de keyframe por encima de los clips
+        Canvas(Modifier.fillMaxSize()) {
+            val g = geo
+            val d = g.dp
+            for ((cid, tick) in keyframeMarksSnapshot) {
+                val laneIdx = g.t.lanes.indexOfFirst { lane -> lane.clips.any { it.id == cid } }
+                if (laneIdx >= 0) {
+                    val clip = g.t.lanes[laneIdx].clips.firstOrNull { it.id == cid }
+                    if (clip != null && tick in clip.start..(clip.start + clip.duration)) {
+                        val r = g.rectOf(laneIdx, clip)
+                        if (r.right >= 0f && r.left <= size.width) {
+                            val cx = g.x(tick).coerceIn(r.left + 6f * d, (r.right - 6f * d).coerceAtLeast(r.left + 6f * d))
+                            val cy = r.top + 10f * d
+                            val s = 4.5f * d
+                            val path = Path().apply {
+                                moveTo(cx, cy - s)
+                                lineTo(cx + s, cy)
+                                lineTo(cx, cy + s)
+                                lineTo(cx - s, cy)
+                                close()
+                            }
+                            drawPath(path, Color(0xFFFF8A00))
+                            drawPath(path, Color.White, style = Stroke(width = 1.5f * d))
+                        }
+                    }
+                }
+            }
+        }
+
                     // Barra flotante de acciones sobre el clip seleccionado
         val selId = ed.timeline?.selected
         if (selId != null) {
@@ -267,24 +295,37 @@ fun Timeline(ed: EditorController, modifier: Modifier = Modifier, compact: Boole
                             .clickable {
                                 val tick = ed.playhead.coerceIn(barClip.start, barClip.start + barClip.duration)
                                 val mark = barClip.id to tick
-                                if (localKeyframeMarks.contains(mark)) {
-                                    localKeyframeMarks.remove(mark)
+                                if (ed.keyframeMarks.contains(mark)) {
+                                    ed.keyframeMarks.remove(mark)
+                                ed.saveKeyframesSoon()
                                 } else {
-                                    localKeyframeMarks.add(mark)
+                                    ed.keyframeMarks.add(mark)
+                                ed.saveKeyframesSoon()
                                 }
                             },
                     ) {
-                        val marked = localKeyframeMarks.contains(
+                        val marked = ed.keyframeMarks.contains(
                             barClip.id to ed.playhead.coerceIn(barClip.start, barClip.start + barClip.duration)
                         )
-                        Text("🔶", fontSize = 18.sp, color = if (marked) Fc.Accent else Fc.Title)
+                        Canvas(Modifier.size(18.dp)) {
+                            val s = size.minDimension / 2f
+                            val p = Path().apply {
+                                moveTo(s, 0f)
+                                lineTo(size.width, s)
+                                lineTo(s, size.height)
+                                lineTo(0f, s)
+                                close()
+                            }
+                            drawPath(p, if (marked) Fc.Accent else Color(0xFFFF8A00))
+                        }
+
                         Text("Keyframe", style = FcType.Label, color = Fc.Title, maxLines = 1)
                     }
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .weight(1f)
-                            .clickable { ed.panel = Panel.Effects },
+                            .clickable { ed.panel = Panel.Curve },
                     ) {
                         Text("📶", fontSize = 18.sp)
                         Text("Curve", style = FcType.Label, color = Fc.Title, maxLines = 1)
