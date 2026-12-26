@@ -73,12 +73,23 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.runtime.mutableStateListOf
+import io.github.artcraftandroid.filmcraft.ui.FcType
 
 /** A trim in progress: which clip, which edge, how far (ticks). */
 private data class TrimDrag(val clip: ULong, val head: Boolean, val delta: Long)
 
 /** A clip being moved: by how far in time and to which lane. */
 private data class MoveDrag(val clip: ULong, val dx: Float, val dy: Float)
+
+private val localKeyframeMarks = mutableStateListOf<Pair<ULong, Long>>()
 
 /** The timeline: a ruler, the lanes and the fixed playhead in the middle. */
 @Composable
@@ -91,6 +102,7 @@ fun Timeline(ed: EditorController, modifier: Modifier = Modifier, compact: Boole
     var move by remember { mutableStateOf<MoveDrag?>(null) }
     var scrollY by remember { mutableStateOf(0f) }
     val edState by rememberUpdatedState(ed)
+    val keyframeMarksSnapshot = localKeyframeMarks.toList()
     BoxWithConstraints(modifier.background(Fc.Black).testTag("editor_timeline")) {
         val w = constraints.maxWidth.toFloat()
         val h = constraints.maxHeight.toFloat()
@@ -212,9 +224,103 @@ fun Timeline(ed: EditorController, modifier: Modifier = Modifier, compact: Boole
                         }
                     },
             ) {
-                drawTimeline(geo, ed, measurer, trim, move)
+                drawTimeline(geo, ed, measurer, trim, move, keyframeMarksSnapshot)
             }
-            // the add-media button, at the right end of the main track
+                    // Barra flotante de acciones sobre el clip seleccionado
+        val selId = ed.timeline?.selected
+        if (selId != null) {
+            var selLaneIndex = -1
+            var selClipFound: ClipInfo? = null
+            for ((idx, lane) in t.lanes.withIndex()) {
+                val found = lane.clips.firstOrNull { it.id == selId }
+                if (found != null) {
+                    selLaneIndex = idx
+                    selClipFound = found
+                    break
+                }
+            }
+            val barClip = selClipFound
+            if (selLaneIndex >= 0 && barClip != null) {
+                val r = geo.rectOf(selLaneIndex, barClip)
+                val barW = 340.dp.toPx()
+                val barH = 48.dp.toPx()
+                val margin = 8.dp.toPx()
+                val bx = (r.left + (r.width - barW) / 2f).coerceIn(margin, (w - barW - margin).coerceAtLeast(margin))
+                val by = (r.top - barH - 6.dp.toPx()).coerceAtLeast(geo.rulerH + 4.dp.toPx())
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .offset { IntOffset(bx.roundToInt(), by.roundToInt()) }
+                        .width(340.dp)
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(Fc.Raised)
+                        .border(1.dp, Fc.Divider, RoundedCornerShape(24.dp))
+                        .padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable {
+                                val tick = ed.playhead.coerceIn(barClip.start, barClip.start + barClip.duration)
+                                val mark = barClip.id to tick
+                                if (localKeyframeMarks.contains(mark)) {
+                                    localKeyframeMarks.remove(mark)
+                                } else {
+                                    localKeyframeMarks.add(mark)
+                                }
+                            },
+                    ) {
+                        val marked = localKeyframeMarks.contains(
+                            barClip.id to ed.playhead.coerceIn(barClip.start, barClip.start + barClip.duration)
+                        )
+                        Text("🔶", fontSize = 18.sp, color = if (marked) Fc.Accent else Fc.Title)
+                        Text("Keyframe", style = FcType.Label, color = Fc.Title, maxLines = 1)
+                    }
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable { ed.panel = Panel.Effects },
+                    ) {
+                        Text("📶", fontSize = 18.sp)
+                        Text("Curve", style = FcType.Label, color = Fc.Title, maxLines = 1)
+                    }
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable { },
+                    ) {
+                        GlyphIcon(LucideIcons.Check.glyph(), Fc.Title, size = 18.dp)
+                        Text("Lock", style = FcType.Label, color = Fc.Title, maxLines = 1)
+                    }
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable { ed.duplicate() },
+                    ) {
+                        GlyphIcon(LucideIcons.CopyPlus.glyph(), Fc.Title, size = 18.dp)
+                        Text("Duplicate", style = FcType.Label, color = Fc.Title, maxLines = 1)
+                    }
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable { ed.delete() },
+                    ) {
+                        GlyphIcon(LucideIcons.Trash2.glyph(), Fc.Accent, size = 18.dp)
+                        Text("Delete", style = FcType.Label, color = Fc.Accent, maxLines = 1)
+                    }
+                }
+            }
+        }
+
+// the add-media button, at the right end of the main track
             val mainTop = geo.mainTop
             // only while the main track is in full view (a short timeline hides it)
             if (mainTop != null && !compact && mainTop >= geo.rulerH && mainTop + FcSize.MainTrack.toPx() <= h) {
@@ -411,10 +517,33 @@ private class Geometry(
     }
 }
 
-private fun DrawScope.drawTimeline(g: Geometry, ed: EditorController, measurer: androidx.compose.ui.text.TextMeasurer, trim: TrimDrag?, move: MoveDrag?) {
+private fun DrawScope.drawTimeline(g: Geometry, ed: EditorController, measurer: androidx.compose.ui.text.TextMeasurer, trim: TrimDrag?, move: MoveDrag?, marks: List<Pair<ULong, Long>> = emptyList()) {
     val dp = g.dp
     @Suppress("UNUSED_VARIABLE") val version = ed.media.version
     val sel = ed.timeline?.selected
+    for ((cid, tick) in marks) {
+        val laneIdx = g.t.lanes.indexOfFirst { lane -> lane.clips.any { it.id == cid } }
+        if (laneIdx >= 0) {
+            val clip = g.t.lanes[laneIdx].clips.firstOrNull { it.id == cid }
+            if (clip != null && tick in clip.start..(clip.start + clip.duration)) {
+                val r = g.rectOf(laneIdx, clip)
+                if (r.right >= 0f && r.left <= size.width) {
+                    val cx = g.x(tick).coerceIn(r.left + 6f * dp, (r.right - 6f * dp).coerceAtLeast(r.left + 6f * dp))
+                    val cy = r.top + 10f * dp
+                    val s = 4.5f * dp
+                    val path = Path().apply {
+                        moveTo(cx, cy - s)
+                        lineTo(cx + s, cy)
+                        lineTo(cx, cy + s)
+                        lineTo(cx - s, cy)
+                        close()
+                    }
+                    drawPath(path, Color(0xFFFF8A00))
+                    drawPath(path, Color.White, style = Stroke(width = 1.5f * dp))
+                }
+            }
+        }
+    }
     // lanes
     for ((i, lane) in g.t.lanes.withIndex()) {
         val top = g.tops[i]
