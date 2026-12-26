@@ -261,47 +261,129 @@ fun TextStylePanel(ed: EditorController, c: ClipInfo, close: () -> Unit, modifie
     }
 }
 
+private data class DriftTextPreset(
+    val id: String,
+    val name: String,
+    val sample: String,
+    val font: String,
+    val fontStyle: String,
+    val color: UInt,
+    val background: UInt? = null,
+)
+
+private val DRIFT_TEXT_PRESETS = listOf(
+    DriftTextPreset("plain", "Plain", "Just text", "Inter", "Regular", 0xFFFFFFFFu),
+    DriftTextPreset("bold", "Bold", "Just text", "Inter", "Bold", 0xFFFFFFFFu),
+    DriftTextPreset("title", "Title", "Main Title", "Inter", "Bold", 0xFFFFFFFFu),
+    DriftTextPreset("subtitle", "Subtitle", "A supporting line", "Inter", "Regular", 0xFFB8B8C0u),
+    DriftTextPreset("lower_third", "Lower third", "Alex Rivera · Host", "Inter", "SemiBold", 0xFFFFFFFFu, 0xCC000000u),
+    DriftTextPreset("caption", "Caption", "Watch until the end", "Inter", "Medium", 0xFFFFFFFFu, 0xCC000000u),
+    DriftTextPreset("quote", "Quote", "Words worth keeping", "Serif", "Regular", 0xFFE5E5EAu),
+    DriftTextPreset("impact", "Impact", "STOP SCROLLING", "Bebas Neue", "Black", 0xFFFF8A00u, 0xFF1A0500u),
+    DriftTextPreset("pop", "Pop", "Big news!", "Inter", "Black", 0xFFFF4FD8u, 0xFF12001Au),
+    DriftTextPreset("neon", "Neon", "NEON NIGHTS", "Inter", "Bold", 0xFF32D7F0u, 0xFF001820u),
+    DriftTextPreset("handwritten", "Handwritten", "With love", "Cursive", "Medium", 0xFFFFFFFFu),
+    DriftTextPreset("hormozi", "Hormozi", "Stop wasting time", "Inter", "Black", 0xFFFF3B30u, 0xFF000000u),
+    DriftTextPreset("one_word_colour", "One word colour", "Make every word count", "Inter", "Bold", 0xFFFF3B30u),
+    DriftTextPreset("word_background", "Word background", "Highlight what matters", "Inter", "Bold", 0xFFFFFFFFu, 0xFFFF3B30u),
+    DriftTextPreset("sentence_background", "Sentence background", "Read this carefully", "Inter", "Bold", 0xFF000000u, 0xFFFFD60Au),
+    DriftTextPreset("karaoke_pop", "Karaoke pop", "Sing along with me", "Inter", "Bold", 0xFFFFD60Au),
+    DriftTextPreset("karaoke_highlight", "Karaoke highlight", "Follow the bouncing words", "Inter", "Bold", 0xFFFFFFFFu, 0xFF34C759u),
+    DriftTextPreset("mirage", "Mirage", "Soft and dreamy", "Serif", "Medium", 0xFFBF5AF2u, 0xFF1C0F2Eu),
+    DriftTextPreset("underline", "Underline", "Underline this line", "Inter", "SemiBold", 0xFFFFFFFFu),
+    DriftTextPreset("bulky", "Bulky", "Big first word", "Inter", "Black", 0xFFFFFFFFu, 0xFF2C2C2Eu),
+    DriftTextPreset("word_outline", "Word outline", "Outline every other word", "Inter", "Bold", 0xFFFFFFFFu),
+    DriftTextPreset("gold", "Gold", "GOLD STANDARD", "Serif", "Bold", 0xFFFFD60Au, 0xFF1E1600u),
+    DriftTextPreset("chrome", "Chrome", "CHROME", "Inter", "Black", 0xFFD0E0F0u, 0xFF20242Au),
+    DriftTextPreset("retro_3d", "Retro 3D", "TOTALLY RAD", "Inter", "Black", 0xFFFF5A4Eu, 0xFF200808u),
+    DriftTextPreset("glitch", "Glitch", "SIGNAL LOST", "Monospace", "Bold", 0xFF32D7F0u, 0xFF0A0A0Fu),
+    DriftTextPreset("comic", "Comic", "KAPOW!", "Inter", "Black", 0xFFFFD60Au, 0xFF1A1200u),
+    DriftTextPreset("fire", "Fire", "ON FIRE", "Inter", "Black", 0xFFFF8A00u, 0xFF280800u),
+    DriftTextPreset("ice", "Ice", "FROZEN", "Inter", "Bold", 0xFF9BE7FFu, 0xFF081C2Eu),
+    DriftTextPreset("candy", "Candy", "Sweet treats", "Cursive", "Bold", 0xFFFF6EC7u, 0xFF24081Cu),
+    DriftTextPreset("sticker", "Sticker", "Sticker!", "Inter", "Black", 0xFFFF3B30u, 0xFFFFFFFFu),
+    DriftTextPreset("rainbow_wave", "Rainbow wave", "Taste the rainbow", "Inter", "Bold", 0xFFFFD60Au, 0xFF120A1Eu),
+    DriftTextPreset("cinematic", "Cinematic", "THE BEGINNING", "Serif", "Regular", 0xFFE5E5EAu, 0xFF0A0A0Au),
+    DriftTextPreset("shimmer", "Shimmer", "Shimmer", "Inter", "SemiBold", 0xFF64D2FFu, 0xFF101820u),
+    DriftTextPreset("sketch", "Sketch", "Rough draft", "Monospace", "Medium", 0xFFE5E5EAu, 0xFF1A1A1Au),
+    DriftTextPreset("editorial", "Editorial", "The quiet issue", "Serif", "Bold", 0xFFF5F5F7u, 0xFF121214u),
+)
+
 @Composable
+@Suppress("UNUSED_PARAMETER")
 private fun PresetsTab(ed: EditorController, c: ClipInfo, st: TextStyle, apply: (TextStyle) -> Unit) {
-    val presets = remember { textPresets() }
-    val styles by produceState<List<Pair<String, TextStyle>>>(emptyList(), c.id) {
-        value = (listOf("") + presets.map { it.name }).mapNotNull { id ->
-            runCatching { ed.engine.command { textPresetStyle(c.id, id) } }.getOrNull()?.let { id to it }
+    val items = remember(st) {
+        val nonePreset = DriftTextPreset("", "None", "", "Inter", "Regular", 0xFFFFFFFFu, null)
+        val noneStyle = st.copy(color = 0xFFFFFFFFu, background = null)
+        listOf(nonePreset to noneStyle) + DRIFT_TEXT_PRESETS.map { p ->
+            p to st.copy(
+                font = p.font,
+                fontStyle = p.fontStyle,
+                color = p.color,
+                background = p.background,
+            )
         }
     }
+
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
+        columns = GridCells.Fixed(3),
         modifier = Modifier.fillMaxWidth().padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        items(styles, key = { it.first }) { (id, s) ->
-            val selected = s.font == st.font && s.color == st.color && s.background == st.background && s.stroke == st.stroke && s.shadow == st.shadow
-            Box(
-                Modifier
-                    .height(64.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Fc.SliderOff)
-                    .then(if (selected) Modifier.border(2.dp, Color.White, RoundedCornerShape(12.dp)) else Modifier)
+        items(items, key = { it.first.id.ifEmpty { "none" } }) { (preset, s) ->
+            val selected = s.font == st.font &&
+                s.color == st.color &&
+                s.background == st.background &&
+                s.stroke == st.stroke &&
+                s.shadow == st.shadow
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
                     .clickable(role = Role.RadioButton) { apply(s) }
-                    .testTag("text_preset_${id.ifEmpty { "none" }}"),
-                contentAlignment = Alignment.Center,
+                    .testTag("text_preset_${preset.id.ifEmpty { "none" }}"),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                if (id.isEmpty()) {
-                    GlyphIcon(LucideIcons.Ban.glyph(), Fc.Body, size = 22.dp)
-                } else {
-                    val bg = s.background?.let { Color(it.toInt()) }
-                    Text(
-                        c.text.lines().firstOrNull().orEmpty().ifBlank { "Title" },
-                        style = UiTextStyle(fontFamily = familyFor(s.font), fontSize = 20.sp, fontWeight = weightFor(s.fontStyle), color = Color(s.color.toInt())),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .padding(horizontal = 12.dp)
-                            .then(if (bg != null) Modifier.background(bg) else Modifier)
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                    )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Fc.SliderOff)
+                        .then(if (selected) Modifier.border(2.dp, Color.White, RoundedCornerShape(10.dp)) else Modifier),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (preset.id.isEmpty()) {
+                        GlyphIcon(LucideIcons.Ban.glyph(), Fc.Body, size = 22.dp)
+                    } else {
+                        val bg = preset.background?.let { Color(it.toInt()) }
+                        val label = preset.sample.ifBlank { c.text.lines().firstOrNull().orEmpty().ifBlank { "Title" } }
+                        Text(
+                            label,
+                            style = UiTextStyle(
+                                fontFamily = familyFor(preset.font),
+                                fontSize = 13.sp,
+                                fontWeight = weightFor(preset.fontStyle),
+                                color = Color(preset.color.toInt()),
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .padding(horizontal = 4.dp)
+                                .then(if (bg != null) Modifier.background(bg, RoundedCornerShape(4.dp)) else Modifier)
+                                .padding(horizontal = 5.dp, vertical = 2.dp),
+                        )
+                    }
                 }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    preset.name,
+                    style = FcType.Label,
+                    color = if (selected) Fc.Title else Fc.Detail,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
