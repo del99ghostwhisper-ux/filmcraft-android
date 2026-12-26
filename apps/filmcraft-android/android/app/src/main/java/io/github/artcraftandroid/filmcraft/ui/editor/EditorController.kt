@@ -534,9 +534,61 @@ class EditorController(
 
     fun toggleKeyframe() = withSelected { c ->
         val tick = playhead.coerceIn(c.start, c.start + c.duration)
-        val mark = c.id to tick
-        if (!keyframeMarks.remove(mark)) keyframeMarks.add(mark)
+        val mediaTick = tick - c.start
+        val mark = c.id to mediaTick
+        if (keyframeMarks.contains(mark)) {
+            keyframeMarks.remove(mark)
+            runCatching {
+                edit {
+                    execute(
+                        "effects.addKeyframe",
+                        "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale\"}"
+                    )
+                }
+            }
+        } else {
+            keyframeMarks.add(mark)
+            runCatching {
+                edit {
+                    execute(
+                        "effects.setParam",
+                        "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale\",\"value\":100.0,\"keyframe\":true,\"time\":${mediaTick}}"
+                    )
+                }
+            }
+        }
         saveKeyframesSoon()
+    }
+
+    fun setScaleAtPlayhead(scalePercent: Float, keyframe: Boolean = true, merge: Boolean = true) = withSelected { c ->
+        val tick = playhead.coerceIn(c.start, c.start + c.duration)
+        val mediaTick = tick - c.start
+        if (keyframe) {
+            val mark = c.id to mediaTick
+            if (!keyframeMarks.contains(mark)) {
+                keyframeMarks.add(mark)
+                saveKeyframesSoon()
+            }
+        }
+        runCatching {
+            edit {
+                execute(
+                    "effects.setParam",
+                    "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale\",\"value\":${scalePercent},\"keyframe\":${keyframe},\"merge\":${merge},\"time\":${mediaTick}}"
+                )
+            }
+        }
+    }
+
+    fun applyKeyframeInterpolation(clipId: ULong, mediaTick: Long, interp: String) {
+        runCatching {
+            edit {
+                execute(
+                    "effects.setKeyframeInterpolation",
+                    "{\"clip\":${clipId},\"effect\":\"motion\",\"param\":\"scale\",\"mediaTime\":${mediaTick},\"interpolation\":\"${interp}\"}"
+                )
+            }
+        }
     }
 
     // ---- clip tools ----
