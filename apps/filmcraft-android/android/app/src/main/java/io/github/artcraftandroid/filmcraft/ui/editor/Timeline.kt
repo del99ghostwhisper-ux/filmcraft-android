@@ -229,13 +229,14 @@ fun Timeline(ed: EditorController, modifier: Modifier = Modifier, compact: Boole
         Canvas(Modifier.fillMaxSize()) {
             val g = geo
             val d = g.dp
-            for ((cid, tick) in keyframeMarksSnapshot) {
+            for ((cid, mediaTick) in keyframeMarksSnapshot) {
                 val laneIdx = g.t.lanes.indexOfFirst { lane -> lane.clips.any { it.id == cid } }
                 if (laneIdx >= 0) {
                     val clip = g.t.lanes[laneIdx].clips.firstOrNull { it.id == cid }
-                    if (clip != null && tick in clip.start..(clip.start + clip.duration)) {
+                    if (clip != null && mediaTick in 0L..clip.duration) {
                         val r = g.rectOf(laneIdx, clip)
                         if (r.right >= 0f && r.left <= size.width) {
+                            val tick = clip.start + mediaTick
                             val cx = g.x(tick).coerceIn(r.left + 6f * d, (r.right - 6f * d).coerceAtLeast(r.left + 6f * d))
                             val cy = r.top + 10f * d
                             val s = 4.5f * d
@@ -292,21 +293,10 @@ fun Timeline(ed: EditorController, modifier: Modifier = Modifier, compact: Boole
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .weight(1f)
-                            .clickable {
-                                val tick = ed.playhead.coerceIn(barClip.start, barClip.start + barClip.duration)
-                                val mark = barClip.id to tick
-                                if (ed.keyframeMarks.contains(mark)) {
-                                    ed.keyframeMarks.remove(mark)
-                                ed.saveKeyframesSoon()
-                                } else {
-                                    ed.keyframeMarks.add(mark)
-                                ed.saveKeyframesSoon()
-                                }
-                            },
+                            .clickable { ed.toggleKeyframe() },
                     ) {
-                        val marked = ed.keyframeMarks.contains(
-                            barClip.id to ed.playhead.coerceIn(barClip.start, barClip.start + barClip.duration)
-                        )
+                        val mediaTick = ed.playhead.coerceIn(barClip.start, barClip.start + barClip.duration) - barClip.start
+                        val marked = ed.keyframeMarks.contains(barClip.id to mediaTick)
                         Canvas(Modifier.size(18.dp)) {
                             val s = size.minDimension / 2f
                             val p = Path().apply {

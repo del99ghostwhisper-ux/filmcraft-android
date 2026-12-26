@@ -330,6 +330,7 @@ private fun Preview(ed: EditorController, modifier: Modifier) {
                                 var ny = p.y + pan.y / k
                                 var nr = p.rotation + rot
                                 val ns = p.scale * zoom
+    ed.setScaleAtPlayhead(ns.toFloat() * 100f, keyframe = true, merge = true)
                                 // snapping: centre to 0/50/100 % of the frame, rotation to 45°
                                 val fw = frameW.toDouble()
                                 val fh = (t?.height?.toFloat() ?: 1f).toDouble()
