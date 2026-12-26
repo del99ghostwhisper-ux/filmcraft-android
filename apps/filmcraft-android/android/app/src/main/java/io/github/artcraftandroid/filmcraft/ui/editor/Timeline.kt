@@ -72,7 +72,13 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-import kotlin.math.sqrt
+import kotlinimport androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Text
+import io.github.artcraftandroid.filmcraft.ui.FcType
+.math.sqrt
 
 /** A trim in progress: which clip, which edge, how far (ticks). */
 private data class TrimDrag(val clip: ULong, val head: Boolean, val delta: Long)
@@ -214,7 +220,89 @@ fun Timeline(ed: EditorController, modifier: Modifier = Modifier, compact: Boole
             ) {
                 drawTimeline(geo, ed, measurer, trim, move)
             }
-            // the add-media button, at the right end of the main track
+            // Barra flotante de acciones sobre el clip seleccionado
+val selId = ed.timeline?.selected
+if (selId != null) {
+    var selLane = -1
+    var selClip: ClipInfo? = null
+    for ((idx, lane) in t.lanes.withIndex()) {
+        val found = lane.clips.firstOrNull { it.id == selId }
+        if (found != null) {
+            selLane = idx
+            selClip = found
+            break
+        }
+    }
+    if (selLane >= 0 && selClip != null) {
+        val r = geo.rectOf(selLane, selClip)
+        val barW = 276.dp.toPx()
+        val barH = 44.dp.toPx()
+        val pad = 8.dp.toPx()
+        val bx = (r.left + (r.width - barW) / 2f).coerceIn(pad, (w - barW - pad).coerceAtLeast(pad))
+        val by = (r.top - barH - 6.dp.toPx()).coerceAtLeast(geo.rulerH + 4.dp.toPx())
+        Row(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .offset { IntOffset(bx.roundToInt(), by.roundToInt()) }
+                .width(276.dp)
+                .height(44.dp)
+                .clip(RoundedCornerShape(22.dp))
+                .background(Fc.Raised)
+                .border(1.dp, Fc.Divider, RoundedCornerShape(22.dp))
+                .padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable { ed.panel = Panel.Effects }
+            ) {
+                GlyphIcon(LucideIcons.Diamond.glyph(), Fc.Title, size = 18.dp)
+                Text("Keyframe", style = FcType.Label, color = Fc.Title, maxLines = 1)
+            }
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable { ed.panel = Panel.Opacity }
+            ) {
+                GlyphIcon(LucideIcons.TrendingUp.glyph(), Fc.Title, size = 18.dp)
+                Text("Curve", style = FcType.Label, color = Fc.Title, maxLines = 1)
+            }
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable { /* Lock pendiente */ }
+            ) {
+                GlyphIcon(LucideIcons.Lock.glyph(), Fc.Title, size = 18.dp)
+                Text("Lock", style = FcType.Label, color = Fc.Title, maxLines = 1)
+            }
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable { ed.duplicate() }
+            ) {
+                GlyphIcon(LucideIcons.CopyPlus.glyph(), Fc.Title, size = 18.dp)
+                Text("Duplicate", style = FcType.Label, color = Fc.Title, maxLines = 1)
+            }
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable { ed.delete() }
+            ) {
+                GlyphIcon(LucideIcons.Trash2.glyph(), Fc.Accent, size = 18.dp)
+                Text("Delete", style = FcType.Label, color = Fc.Accent, maxLines = 1)
+            }
+        }
+    }
+}
+
+// the add-media button, at the right end of the main track
             val mainTop = geo.mainTop
             // only while the main track is in full view (a short timeline hides it)
             if (mainTop != null && !compact && mainTop >= geo.rulerH && mainTop + FcSize.MainTrack.toPx() <= h) {
