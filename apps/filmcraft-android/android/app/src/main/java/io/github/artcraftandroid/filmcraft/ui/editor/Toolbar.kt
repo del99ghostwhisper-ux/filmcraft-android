@@ -115,6 +115,7 @@ private fun addTools(ed: EditorController) = listOf(
 )
 
 private fun addAudioTools(ed: EditorController) = listOf(
+    Tool("editor_tool_audio_pick", "Audio", LucideIcons.Music.glyph()) { ed.submenu = Submenu.None; ed.addMedia(PickKind.FilesAudio) },
     Tool("editor_tool_voiceover", "Voiceover", LucideIcons.Mic.glyph()) { ed.submenu = Submenu.None; ed.panel = Panel.Voiceover },
     Tool("editor_tool_text_to_speech", "Text to speech", LucideIcons.Speech.glyph()) { ed.submenu = Submenu.None; ed.panel = Panel.Speech(null) },
     Tool("editor_tool_extract_audio_file", "Extract audio", LucideIcons.AudioLines.glyph()) { ed.extractAudioFromFile() },
