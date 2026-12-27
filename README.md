@@ -124,6 +124,32 @@
 
 <br>
 
+## Keyframes and motion curves (beta)
+
+Tap a clip, then **Keyframe** on the floating bar to set a keyframe at the
+playhead. One tap records the clip's current **scale, rotation and opacity**
+from the engine; tapping again on the same frame removes the keyframe and its
+three engine keys. Keyframes are drawn as orange diamonds on the clip: tap a
+diamond to jump to it, and the playhead catches on keyframes while scrubbing.
+
+**Curve** opens the motion-curve panel for the segment under the playhead.
+Pick a preset; presets are mapped to the engine's interpolation types:
+
+| Preset | Engine interpolation |
+| --- | --- |
+| Linear | `linear` |
+| Hold | `hold` |
+| CubicIn, QuadIn, QuartIn, CircIn, BackIn | `easein` |
+| CubicOut, QuadOut, QuartOut, CircOut, BackOut | `easeout` |
+| Smooth, Cubic, Custom | `bezier` |
+
+Keyframes and curves are stored per project in `keyframes.json`, next to the
+project file, and are cleaned up when a clip is deleted.
+
+Current limits: custom curve points are kept for the panel; the engine
+animates with its own interpolation types. Speed curves are not implemented
+yet.
+
 ## Planned features
 
 FilmCraft for Android is in beta.
