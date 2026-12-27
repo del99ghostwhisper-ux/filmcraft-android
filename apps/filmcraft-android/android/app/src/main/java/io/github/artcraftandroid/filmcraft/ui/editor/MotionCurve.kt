@@ -67,7 +67,7 @@ object MotionCurves {
     val PRESETS: List<Pair<String, MotionCurve>> = listOf(
         "Linear" to LINEAR,
         "Smooth" to of(inOut(sine)),
-        "In" to of(cubic), "Out" to of(out(cubic)), "InOut" to of(inOut(cubic)),
+        "CubicIn" to of(cubic), "CubicOut" to of(out(cubic)), "Cubic" to of(inOut(cubic)),
         "QuadIn" to of(quad), "QuadOut" to of(out(quad)),
         "QuartIn" to of(quart), "QuartOut" to of(out(quart)),
         "CircIn" to of(circ), "CircOut" to of(out(circ)),
