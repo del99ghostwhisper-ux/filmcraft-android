@@ -598,7 +598,7 @@ class EditorController(
     }
 
     fun split() = withSelected { c -> edit { split(c.id) } }
-    fun delete() = withSelected { c -> panel = null; submenu = Submenu.None; edit { deleteClip(c.id) } }
+    fun delete() = withSelected { c -> panel = null; submenu = Submenu.None; keyframeMarks.removeAll { it.first == c.id }; segmentCurves.keys.toList().filter { it.first == c.id }.forEach { segmentCurves.remove(it) }; saveKeyframesSoon(); edit { deleteClip(c.id) } }
     fun duplicate() = withSelected { c -> edit { duplicate(c.id) } }
     fun freeze() = withSelected { c -> submenu = Submenu.None; edit { freeze(c.id) } }
     fun extractAudio() = withSelected { c -> submenu = Submenu.None; edit { extractAudio(c.id) } }
