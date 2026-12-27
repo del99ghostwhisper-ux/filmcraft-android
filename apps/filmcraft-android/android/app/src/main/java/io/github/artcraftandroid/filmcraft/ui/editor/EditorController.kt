@@ -541,8 +541,8 @@ class EditorController(
             runCatching {
                 edit {
                     execute(
-                        "effects.addKeyframe",
-                        "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale\"}"
+                        "effects.deleteKeyframe",
+                        "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale\",\"mediaTime\":${mediaTick}}"
                     )
                 }
             }
