@@ -36,6 +36,9 @@ jobs:
       - name: Tests unitarios Kotlin
         run: ./gradlew :app:testDebugUnitTest
 
+      - name: Tests unitarios Kotlin
+        run: ./gradlew :app:testDebugUnitTest
+
       - name: Compilar
         run: ./gradlew assembleDebug --no-daemon
 
