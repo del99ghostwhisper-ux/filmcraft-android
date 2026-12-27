@@ -540,9 +540,9 @@ class EditorController(
             keyframeMarks.remove(mark)
             runCatching {
                 edit {
-                    execute("effects.deleteKeyframe", "{\\"clip\\":${c.id},\\"effect\\":\\"motion\\",\\"param\\":\\"scale\\",\\"mediaTime\\":${mediaTick}}")
-                    execute("effects.deleteKeyframe", "{\\"clip\\":${c.id},\\"effect\\":\\"motion\\",\\"param\\":\\"rotation\\",\\"mediaTime\\":${mediaTick}}")
-                    execute("effects.deleteKeyframe", "{\\"clip\\":${c.id},\\"effect\\":\\"opacity\\",\\"param\\":\\"opacity\\",\\"mediaTime\\":${mediaTick}}")
+                    execute("effects.deleteKeyframe", "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale\",\"mediaTime\":${mediaTick}}")
+                    execute("effects.deleteKeyframe", "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"rotation\",\"mediaTime\":${mediaTick}}")
+                    execute("effects.deleteKeyframe", "{\"clip\":${c.id},\"effect\":\"opacity\",\"param\":\"opacity\",\"mediaTime\":${mediaTick}}")
                 }
             }
         } else {
@@ -554,9 +554,9 @@ class EditorController(
                     val rot = pl?.rotation?.toDouble() ?: 0.0
                     val op = c.opacity.toDouble()
                     val opPct = if (op <= 1.0) op * 100.0 else op
-                    execute("effects.setParam", "{\\"clip\\":${c.id},\\"effect\\":\\"motion\\",\\"param\\":\\"scale\\",\\"value\\":${scalePct},\\"keyframe\\":true,\\"time\\":${mediaTick}}")
-                    execute("effects.setParam", "{\\"clip\\":${c.id},\\"effect\\":\\"motion\\",\\"param\\":\\"rotation\\",\\"value\\":${rot},\\"keyframe\\":true,\\"time\\":${mediaTick}}")
-                    execute("effects.setParam", "{\\"clip\\":${c.id},\\"effect\\":\\"opacity\\",\\"param\\":\\"opacity\\",\\"value\\":${opPct},\\"keyframe\\":true,\\"time\\":${mediaTick}}")
+                    execute("effects.setParam", "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale\",\"value\":${scalePct},\"keyframe\":true,\"time\":${mediaTick}}")
+                    execute("effects.setParam", "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"rotation\",\"value\":${rot},\"keyframe\":true,\"time\":${mediaTick}}")
+                    execute("effects.setParam", "{\"clip\":${c.id},\"effect\":\"opacity\",\"param\":\"opacity\",\"value\":${opPct},\"keyframe\":true,\"time\":${mediaTick}}")
                 }
             }
         }
