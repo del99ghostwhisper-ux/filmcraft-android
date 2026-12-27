@@ -541,8 +541,8 @@ class EditorController(
             runCatching {
                 edit {
                     execute(
-                        "effects.addKeyframe",
-                        "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale\"}"
+                        "effects.deleteKeyframe",
+                        "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale\",\"mediaTime\":${mediaTick}}"
                     )
                 }
             }
@@ -552,7 +552,7 @@ class EditorController(
                 edit {
                     execute(
                         "effects.setParam",
-                        "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale\",\"value\":100.0,\"keyframe\":true,\"time\":${mediaTick}}"
+                        "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale\",\"value\":${placement(c.id)?.scale?.let { it * 100.0 } ?: 100.0},\"keyframe\":true,\"time\":${mediaTick}}"
                     )
                 }
             }
@@ -584,7 +584,7 @@ class EditorController(
         runCatching {
             edit {
                 execute(
-                    "effects.setKeyframeInterpolation",
+                    "effects.setInterpolation",
                     "{\"clip\":${clipId},\"effect\":\"motion\",\"param\":\"scale\",\"mediaTime\":${mediaTick},\"interpolation\":\"${interp}\"}"
                 )
             }
@@ -598,7 +598,7 @@ class EditorController(
     }
 
     fun split() = withSelected { c -> edit { split(c.id) } }
-    fun delete() = withSelected { c -> panel = null; submenu = Submenu.None; edit { deleteClip(c.id) } }
+    fun delete() = withSelected { c -> panel = null; submenu = Submenu.None; keyframeMarks.removeAll { it.first == c.id }; segmentCurves.keys.toList().filter { it.first == c.id }.forEach { segmentCurves.remove(it) }; saveKeyframesSoon(); edit { deleteClip(c.id) } }
     fun duplicate() = withSelected { c -> edit { duplicate(c.id) } }
     fun freeze() = withSelected { c -> submenu = Submenu.None; edit { freeze(c.id) } }
     fun extractAudio() = withSelected { c -> submenu = Submenu.None; edit { extractAudio(c.id) } }

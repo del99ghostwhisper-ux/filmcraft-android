@@ -532,7 +532,7 @@ class EditorController(
 
     fun saveKeyframesSoon() = saveKeyframesNow()
 
-    fun toggleKeyframe() = withSelected { c ->
+        fun toggleKeyframe() = withSelected { c ->
         val tick = playhead.coerceIn(c.start, c.start + c.duration)
         val mediaTick = tick - c.start
         val mark = c.id to mediaTick
@@ -540,25 +540,29 @@ class EditorController(
             keyframeMarks.remove(mark)
             runCatching {
                 edit {
-                    execute(
-                        "effects.deleteKeyframe",
-                        "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale\",\"mediaTime\":${mediaTick}}"
-                    )
+                    execute("effects.deleteKeyframe", "{\\"clip\\":${c.id},\\"effect\\":\\"motion\\",\\"param\\":\\"scale\\",\\"mediaTime\\":${mediaTick}}")
+                    execute("effects.deleteKeyframe", "{\\"clip\\":${c.id},\\"effect\\":\\"motion\\",\\"param\\":\\"rotation\\",\\"mediaTime\\":${mediaTick}}")
+                    execute("effects.deleteKeyframe", "{\\"clip\\":${c.id},\\"effect\\":\\"opacity\\",\\"param\\":\\"opacity\\",\\"mediaTime\\":${mediaTick}}")
                 }
             }
         } else {
             keyframeMarks.add(mark)
             runCatching {
                 edit {
-                    execute(
-                        "effects.setParam",
-                        "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale\",\"value\":${placement(c.id)?.scale?.let { it * 100.0 } ?: 100.0},\"keyframe\":true,\"time\":${mediaTick}}"
-                    )
+                    val pl = placement(c.id)
+                    val scalePct = pl?.scale?.let { it * 100.0 } ?: 100.0
+                    val rot = pl?.rotation?.toDouble() ?: 0.0
+                    val op = c.opacity.toDouble()
+                    val opPct = if (op <= 1.0) op * 100.0 else op
+                    execute("effects.setParam", "{\\"clip\\":${c.id},\\"effect\\":\\"motion\\",\\"param\\":\\"scale\\",\\"value\\":${scalePct},\\"keyframe\\":true,\\"time\\":${mediaTick}}")
+                    execute("effects.setParam", "{\\"clip\\":${c.id},\\"effect\\":\\"motion\\",\\"param\\":\\"rotation\\",\\"value\\":${rot},\\"keyframe\\":true,\\"time\\":${mediaTick}}")
+                    execute("effects.setParam", "{\\"clip\\":${c.id},\\"effect\\":\\"opacity\\",\\"param\\":\\"opacity\\",\\"value\\":${opPct},\\"keyframe\\":true,\\"time\\":${mediaTick}}")
                 }
             }
         }
         saveKeyframesSoon()
     }
+
 
     fun setScaleAtPlayhead(scalePercent: Float, keyframe: Boolean = true, merge: Boolean = true) = withSelected { c ->
         val tick = playhead.coerceIn(c.start, c.start + c.duration)

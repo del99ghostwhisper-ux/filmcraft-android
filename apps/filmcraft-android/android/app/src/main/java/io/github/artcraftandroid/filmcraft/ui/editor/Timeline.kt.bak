@@ -196,7 +196,7 @@ fun Timeline(ed: EditorController, modifier: Modifier = Modifier, compact: Boole
                                 val c = ev.changes.firstOrNull { it.id == down.id } ?: break
                                 if (!c.pressed) {
                                     decided = true
-                                    g.tap(e, start)
+                                    g.tap(e, start, ed.keyframeMarks.toList())
                                     break
                                 }
                                 if ((c.position - start).getDistance() > touchSlop) {
@@ -205,6 +205,17 @@ fun Timeline(ed: EditorController, modifier: Modifier = Modifier, compact: Boole
                                     val from = e.playhead
                                     var dx = c.position.x - start.x
                                     e.seek(from - TimelineMath.ticksFor(dx, e.pxPerSecond))
+
+                                // Snap a keyframe cercano (±0.4s)
+                                val selId = e.timeline?.selected
+                                if (selId != null) {
+                                    val nearby = ed.keyframeMarks
+                                        .filter { it.first == selId }
+                                        .minByOrNull { kotlin.math.abs(it.second - (from - TimelineMath.ticksFor(dx, e.pxPerSecond))) }
+                                    if (nearby != null && kotlin.math.abs(nearby.second - (from - TimelineMath.ticksFor(dx, e.pxPerSecond))) < 400_000L) {
+                                        e.seek(TimelineMath.snap(nearby.second, e.rateNum, e.rateDen), draft = true)
+                                    }
+                                }
                                     var dyTotal = 0f
                                     while (true) {
                                         val m = awaitPointerEvent()
@@ -476,7 +487,7 @@ private class Geometry(
         return Rect(l, cy - 12f * dp, r, cy + 12f * dp)
     }
 
-    fun tap(e: EditorController, p: Offset) {
+    fun tap(e: EditorController, p: Offset, marks: List<Pair<ULong, Long>> = emptyList()) {
         for ((from, to, at) in boundaries()) {
             val r = markerRect(from, to, at) ?: continue
             if (r.inflate(4f * dp).contains(p)) {
@@ -487,7 +498,22 @@ private class Geometry(
                 return
             }
         }
-        val cap = captionAt(p)
+    
+    // Hit en un diamante de keyframe → saltar el playhead ahí
+    for ((cid, tick) in marks) {
+        if (cid != (e.timeline?.selected ?: 0UL)) continue
+        val laneIdx = t.lanes.indexOfFirst { l -> l.clips.any { it.id == cid } }
+        if (laneIdx < 0) continue
+        val clip = t.lanes[laneIdx].clips.firstOrNull { it.id == cid } ?: continue
+        if (tick !in clip.start..(clip.start + clip.duration)) continue
+        val cx = x(tick)
+        val cy = tops[laneIdx] + 10f * dp
+        if (hypot(p.x - cx, p.y - cy) < 18f * dp) {
+            e.seek(TimelineMath.snap(tick, e.rateNum, e.rateDen), draft = false)
+            return
+        }
+    }
+    val cap = captionAt(p)
         if (cap != null) {
             e.selectCaption(cap.id)
             val at = time(p.x).coerceIn(cap.start, cap.start + cap.duration - e.frameTicks)

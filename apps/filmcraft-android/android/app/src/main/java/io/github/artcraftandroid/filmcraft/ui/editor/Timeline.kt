@@ -335,15 +335,6 @@ fun Timeline(ed: EditorController, modifier: Modifier = Modifier, compact: Boole
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .weight(1f)
-                            .clickable { },
-                    ) {
-                        GlyphIcon(LucideIcons.Check.glyph(), Fc.Title, size = 18.dp)
-                        Text("Lock", style = FcType.Label, color = Fc.Title, maxLines = 1)
-                    }
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier
-                            .weight(1f)
                             .clickable { ed.duplicate() },
                     ) {
                         GlyphIcon(LucideIcons.CopyPlus.glyph(), Fc.Title, size = 18.dp)
