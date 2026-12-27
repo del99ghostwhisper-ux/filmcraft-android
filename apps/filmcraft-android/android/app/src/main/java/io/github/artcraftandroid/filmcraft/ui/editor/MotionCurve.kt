@@ -75,4 +75,16 @@ object MotionCurves {
         "Hold" to MotionCurve(listOf(0f to 0f, 0.98f to 0f, 1f to 1f)),
     )
     fun nameOf(c: MotionCurve): String? = PRESETS.firstOrNull { it.second == c }?.first
+
+    /** Nombre que acepta el motor Rust. */
+    fun toEngineName(c: MotionCurve): String {
+        val n = nameOf(c) ?: return "bezier"
+        return when {
+            n == "Linear" -> "linear"
+            n == "Hold" -> "hold"
+            n.endsWith("In") -> "easein"
+            n.endsWith("Out") -> "easeout"
+            else -> "bezier"
+        }
+    }
 }

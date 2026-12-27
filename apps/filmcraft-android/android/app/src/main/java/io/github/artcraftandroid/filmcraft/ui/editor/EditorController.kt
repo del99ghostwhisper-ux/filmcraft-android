@@ -584,7 +584,7 @@ class EditorController(
         runCatching {
             edit {
                 execute(
-                    "effects.setKeyframeInterpolation",
+                    "effects.setInterpolation",
                     "{\"clip\":${clipId},\"effect\":\"motion\",\"param\":\"scale\",\"mediaTime\":${mediaTick},\"interpolation\":\"${interp}\"}"
                 )
             }
