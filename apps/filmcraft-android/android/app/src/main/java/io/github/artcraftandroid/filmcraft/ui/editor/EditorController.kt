@@ -552,7 +552,7 @@ class EditorController(
                 edit {
                     execute(
                         "effects.setParam",
-                        "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale\",\"value\":${(placement(c.id)?.scale ?: 1.0f) * 100.0f},\"keyframe\":true,\"time\":${mediaTick}}"
+                        "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale\",\"value\":${placement(c.id)?.scale?.let { it * 100.0 } ?: 100.0},\"keyframe\":true,\"time\":${mediaTick}}"
                     )
                 }
             }
