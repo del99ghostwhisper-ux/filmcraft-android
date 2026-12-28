@@ -254,7 +254,7 @@ fun TextStylePanel(ed: EditorController, c: ClipInfo, close: () -> Unit, modifie
                 StyleTab.Color -> ColorTab(st) { s, merge -> update(s, merge) }
                 StyleTab.Layout -> LayoutTab(st) { s, merge -> update(s, merge) }
                 StyleTab.Effects -> Text("Effects coming soon!", style = FcType.Body)
-                StyleTab.Animation -> AnimationTab(ed, c, st) { s, merge -> update(s, merge) }
+                StyleTab.Animation -> Text("Animation presets: " + ENGINE_PRESETS.size, style = FcType.Body)
 
                 
             }
@@ -272,8 +272,7 @@ private data class DriftTextPreset(
     val background: UInt? = null,
 )
 
-""private val ENGINE_PRESETS = setOf(
-    "wave", "pulse", "breathe", "float", "jitter", "sway", "swing", "flicker", "color_pulse", "tracking_drift", "slow_zoom", "karaoke_bounce",
+private val ENGINE_PRESETS = setOf(
     "wave", "pulse", "breathe", "float", "jitter", "sway", "swing", "flicker", "color_pulse", "tracking_drift", "slow_zoom", "karaoke_bounce",
     "impact", "pop", "neon", "hormozi", "one_word_colour", "word_background",
     "karaoke_pop", "karaoke_highlight", "comic", "fire", "bulky", "sticker", "glitch",
