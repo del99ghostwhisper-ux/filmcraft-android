@@ -251,7 +251,8 @@ fun Timeline(ed: EditorController, modifier: Modifier = Modifier, compact: Boole
                             val cx = g.x(tick).coerceIn(r.left + 6f * d, (r.right - 6f * d).coerceAtLeast(r.left + 6f * d))
                             val cy = r.top + 10f * d
                             val s = 4.5f * d
-                                drawKeyframeDiamond(cx, cy, s, d, tick == ed.playhead)
+                                val brushed = kotlin.math.abs(ed.playhead - tick) <= 250_000L || kotlin.math.abs(g.x(ed.playhead) - cx) <= (s * 2.2f).coerceAtLeast(10f * d)
+                        drawKeyframeDiamond(cx, cy, s, d, brushed)
                         }
                     }
                 }
@@ -299,7 +300,7 @@ fun Timeline(ed: EditorController, modifier: Modifier = Modifier, compact: Boole
                             .clickable { ed.toggleKeyframe() },
                     ) {
                         val mediaTick = ed.playhead.coerceIn(barClip.start, barClip.start + barClip.duration) - barClip.start
-                        val marked = ed.keyframeMarks.contains(barClip.id to mediaTick)
+                        val marked = ed.keyframeMarks.any { it.first == barClip.id && kotlin.math.abs(it.second - mediaTick) <= 250_000L }
                         Canvas(Modifier.size(18.dp)) {
                         val c = size.minDimension / 2f
                         val unit = size.minDimension / 18f
@@ -477,20 +478,23 @@ private class Geometry(
             }
         }
     
-    // Hit en un diamante de keyframe → saltar el playhead ahí
-    for ((cid, tick) in marks) {
-        if (cid != (e.timeline?.selected ?: 0UL)) continue
-        val laneIdx = t.lanes.indexOfFirst { l -> l.clips.any { it.id == cid } }
-        if (laneIdx < 0) continue
-        val clip = t.lanes[laneIdx].clips.firstOrNull { it.id == cid } ?: continue
-        if (tick !in clip.start..(clip.start + clip.duration)) continue
-        val cx = x(tick)
-        val cy = tops[laneIdx] + 10f * dp
-        if (hypot(p.x - cx, p.y - cy) < 18f * dp) {
-            e.seek(TimelineMath.snap(tick, e.rateNum, e.rateDen), draft = false)
-            return
+            // Hit en un diamante de keyframe: si el playhead lo roza, borra; si no, salta ahi
+        for ((cid, mediaTick) in marks) {
+            if (cid != (e.timeline?.selected ?: 0UL)) continue
+            val laneIdx = t.lanes.indexOfFirst { l -> l.clips.any { it.id == cid } }
+            if (laneIdx < 0) continue
+            val clip = t.lanes[laneIdx].clips.firstOrNull { it.id == cid } ?: continue
+            if (mediaTick !in 0L..clip.duration) continue
+            val tick = clip.start + mediaTick
+            val cx = x(tick)
+            val cy = tops[laneIdx] + 10f * dp
+            if (hypot(p.x - cx, p.y - cy) < 18f * dp) {
+                val brushed = kotlin.math.abs(e.playhead - tick) <= 250_000L || kotlin.math.abs(x(e.playhead) - cx) <= 14f * dp
+                if (brushed) e.deleteKeyframeAt(cid, tick) else e.seek(TimelineMath.snap(tick, e.rateNum, e.rateDen), draft = false)
+                return
+            }
         }
-    }
+
     val cap = captionAt(p)
         if (cap != null) {
             e.selectCaption(cap.id)
@@ -556,17 +560,19 @@ private fun DrawScope.drawTimeline(g: Geometry, ed: EditorController, measurer: 
     val dp = g.dp
     @Suppress("UNUSED_VARIABLE") val version = ed.media.version
     val sel = ed.timeline?.selected
-    for ((cid, tick) in marks) {
+    for ((cid, mediaTick) in marks) {
         val laneIdx = g.t.lanes.indexOfFirst { lane -> lane.clips.any { it.id == cid } }
         if (laneIdx >= 0) {
             val clip = g.t.lanes[laneIdx].clips.firstOrNull { it.id == cid }
+            val tick = if (clip != null) clip.start + mediaTick else mediaTick
             if (clip != null && tick in clip.start..(clip.start + clip.duration)) {
                 val r = g.rectOf(laneIdx, clip)
                 if (r.right >= 0f && r.left <= size.width) {
                     val cx = g.x(tick).coerceIn(r.left + 6f * dp, (r.right - 6f * dp).coerceAtLeast(r.left + 6f * dp))
                     val cy = r.top + 10f * dp
                     val s = 4.5f * dp
-                                drawKeyframeDiamond(cx, cy, s, dp, tick == ed.playhead)
+                                val brushed = kotlin.math.abs(ed.playhead - tick) <= 250_000L || kotlin.math.abs(g.x(ed.playhead) - cx) <= (s * 2.2f).coerceAtLeast(10f * dp)
+                    drawKeyframeDiamond(cx, cy, s, dp, brushed)
                 }
             }
         }

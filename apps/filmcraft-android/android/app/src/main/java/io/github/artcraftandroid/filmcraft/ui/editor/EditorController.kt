@@ -532,9 +532,30 @@ class EditorController(
 
     fun saveKeyframesSoon() = saveKeyframesNow()
 
+    fun deleteKeyframeAt(cid: ULong, tick: Long) {
+        select(cid)
+        withSelected { c ->
+            val raw = (tick - c.start).coerceAtLeast(0L)
+            val exact = keyframeMarks.firstOrNull { it.first == c.id && kotlin.math.abs(it.second - raw) <= 250_000L }
+            val mediaTick = exact?.second ?: raw
+            val mark = c.id to mediaTick
+            if (keyframeMarks.remove(mark)) {
+                runCatching {
+                    edit {
+                        execute("effects.deleteKeyframe", "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale\",\"mediaTime\":${mediaTick}}")
+                        execute("effects.deleteKeyframe", "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"rotation\",\"mediaTime\":${mediaTick}}")
+                        execute("effects.deleteKeyframe", "{\"clip\":${c.id},\"effect\":\"opacity\",\"param\":\"opacity\",\"mediaTime\":${mediaTick}}")
+                    }
+                }
+                saveKeyframesSoon()
+            }
+        }
+    }
+
         fun toggleKeyframe() = withSelected { c ->
         val tick = playhead.coerceIn(c.start, c.start + c.duration)
-        val mediaTick = tick - c.start
+        val brushed = keyframeMarks.firstOrNull { it.first == c.id && kotlin.math.abs((it.second + c.start) - playhead) <= 250_000L }
+        val mediaTick = brushed?.second ?: (tick - c.start)
         val mark = c.id to mediaTick
         if (keyframeMarks.contains(mark)) {
             keyframeMarks.remove(mark)
