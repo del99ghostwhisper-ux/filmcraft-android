@@ -316,7 +316,42 @@ fun Timeline(ed: EditorController, modifier: Modifier = Modifier, compact: Boole
                             .weight(1f)
                             .clickable { ed.panel = Panel.Curve },
                     ) {
-                        Text("📶", fontSize = 18.sp)
+                        Canvas(Modifier.size(18.dp)) {
+                            val w = size.width
+                            val h = size.height
+                            val sw = 2.2f * density
+                            val orange = Color(0xFFFF8A00)
+                            val green = Color(0xFF9CCC65)
+                            val axis = Path().apply {
+                                moveTo(w * 0.78f, h * 0.12f)
+                                lineTo(w * 0.78f, h * 0.82f)
+                                lineTo(w * 0.16f, h * 0.82f)
+                            }
+                            drawPath(
+                                axis,
+                                orange,
+                                style = Stroke(
+                                    width = sw,
+                                    cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                                    join = androidx.compose.ui.graphics.StrokeJoin.Round
+                                )
+                            )
+                            val curve = Path().apply {
+                                moveTo(w * 0.18f, h * 0.72f)
+                                cubicTo(w * 0.32f, h * 0.50f, w * 0.45f, h * 0.56f, w * 0.54f, h * 0.48f)
+                                cubicTo(w * 0.62f, h * 0.40f, w * 0.68f, h * 0.22f, w * 0.74f, h * 0.14f)
+                            }
+                            drawPath(
+                                curve,
+                                green,
+                                style = Stroke(
+                                    width = sw,
+                                    cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                                    join = androidx.compose.ui.graphics.StrokeJoin.Round
+                                )
+                            )
+                        }
+
                         Text("Curve", style = FcType.Label, color = Fc.Title, maxLines = 1)
                     }
                     Column(
