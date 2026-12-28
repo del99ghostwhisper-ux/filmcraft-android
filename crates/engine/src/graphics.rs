@@ -1081,6 +1081,28 @@ pub fn commands() -> Vec<CommandSpec> {
             },
         ),
         spec(
+            "graphics.setRuns",
+            "Set Word Styles",
+            &[],
+            None,
+            r#"{"clip":id?,"layer":n|name?,"runs":[{"start":0,"end":4,"fill":[1,0,0,1],"size":120}]}"#,
+            has_graphic,
+            |s, p| {
+                let clip = target_clip(s, p).ok_or_else(|| bad("graphics.setRuns", "no graphic clip"))?;
+                let (_, ei) = layer_effect_index(s, clip, p)?;
+                let runs: Vec<filmcraft_project::graphic_design::StyleRun> =
+                    serde_json::from_value(p.get("runs").cloned().unwrap_or(json!([])))
+                        .map_err(|e| bad("graphics.setRuns", format!("`runs`: {e}")))?;
+                s.edit_sequence_as("Set Word Styles", None, |q, _, _| {
+                    let (_, it) = q.find_item_mut(clip).ok_or(filmcraft_edit::EditError::NoItem(clip))?;
+                    let e = it.effects.get_mut(ei).ok_or_else(|| bad("graphics.setRuns", "no such layer"))?;
+                    e.layer.get_or_insert_with(Default::default()).runs = runs.clone();
+                    Ok(())
+                })?;
+                Ok(Value::Null)
+            },
+        ),
+        spec(
             "graphics.setTextType",
             "Text Layer Type",
             &[],

@@ -1,0 +1,8 @@
+asset:        DMSans-ExtraBold.ttf
+title:        DM Sans ExtraBold (text engine / graphics)
+author:       The DM Sans Project Authors
+source:       https://fonts.google.com/specimen/DM+Sans
+license:      OFL-1.1
+license-file: assets/fonts/OFL-DMSans.txt
+added:        2026-12-28 for Drift-style text presets
+notes:        Unmodified static font, bundled via include_bytes! in crates/text/src/fonts.rs.

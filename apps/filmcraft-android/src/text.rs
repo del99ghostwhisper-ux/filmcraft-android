@@ -436,3 +436,80 @@ fn ink(s: &Session, id: u64) -> Option<(f64, f64, f64, f64)> {
     let (w, h) = (f64::from(b[2] - b[0]), f64::from(b[3] - b[1]));
     [c.x, c.y, w, h].iter().all(|v| v.is_finite()).then_some((c.x, c.y, w, h))
 }
+
+// ---- Drift-style presets (reimplementación propia; valores de referencia a 1080 px) ----
+
+/// Props completas de `graphics.set` para un preset, escaladas por `k = lado_corto/1080`.
+fn drift_props(id: &str, k: f64) -> Option<Value> {
+    let px = |v: f64| (v * k).round();
+    let font = |f: &str, st: &str, sz: f64| json!({"font": f, "font_style": st, "size": px(sz), "leading": px(sz * 0.2)});
+    let stroke = |c: &str, w: f64| json!({"stroke": true, "stroke_color": c, "stroke_width": px(w), "stroke_type": "Outer"});
+    let stroke2 = |c: &str, w: f64| json!({"stroke2": true, "stroke2_color": c, "stroke2_width": px(w), "stroke2_type": "Outer"});
+    let shadow = |c: &str, op: f64, ang: f64, d: f64, blur: f64| json!({"shadow": true, "shadow_color": c, "shadow_opacity": op, "shadow_angle": ang, "shadow_distance": px(d), "shadow_size": 0, "shadow_blur": px(blur)});
+    let grad = |a: &str, b: &str, ang: f64| json!({"fill_kind": "Linear Gradient", "gradient_start": a, "gradient_end": b, "gradient_angle": ang, "fill_color": a});
+    let mut p = json!({
+        "fill": true, "fill_kind": "Solid", "fill_color": "#ffffff",
+        "stroke": false, "stroke_color": "#000000", "stroke_width": 0, "stroke_type": "Outer",
+        "stroke2": false, "stroke2_color": "#000000", "stroke2_width": 0, "stroke2_type": "Outer",
+        "background": false, "background_color": "#000000", "background_opacity": 100, "background_size": 0, "background_radius": 0,
+        "shadow": false, "shadow_color": "#000000", "shadow_opacity": 60, "shadow_angle": 180, "shadow_distance": 0, "shadow_size": 0, "shadow_blur": 0,
+        "align": "Center", "caps": "Normal", "tracking": 0, "underline": false,
+    });
+    let merge = |p: &mut Value, v: Value| { for (kk, vv) in v.as_object().unwrap() { p[kk.as_str()] = vv.clone(); } };
+    match id {
+        "impact" => { merge(&mut p, font("Anton", "Regular", 120.0)); merge(&mut p, json!({"tracking": 16.7})); merge(&mut p, grad("#ffe678", "#780a00", 90.0)); merge(&mut p, stroke("#000000", 4.0)); merge(&mut p, shadow("#000000", 60.0, 180.0, 8.0, 14.0)); }
+        "pop" => { merge(&mut p, font("Fredoka", "SemiBold", 80.0)); merge(&mut p, grad("#ff6ec7", "#7873f5", 0.0)); merge(&mut p, stroke("#ffffff", 5.0)); merge(&mut p, stroke2("#000000", 9.0)); }
+        "neon" => { merge(&mut p, font("Bebas Neue", "Regular", 110.0)); merge(&mut p, json!({"tracking": 36.4})); merge(&mut p, json!({"fill_color": "#ebffff"})); merge(&mut p, stroke("#00dcff", 2.0)); merge(&mut p, shadow("#00dcff", 50.0, 180.0, 0.0, 40.0)); }
+        "hormozi" => { merge(&mut p, font("Anton", "Regular", 96.0)); merge(&mut p, json!({"caps": "All Caps"})); merge(&mut p, stroke("#000000", 9.0)); merge(&mut p, shadow("#000000", 60.0, 180.0, 6.0, 10.0)); }
+        "one_word_colour" => { merge(&mut p, font("Montserrat", "ExtraBold", 84.0)); merge(&mut p, stroke("#000000", 3.0)); merge(&mut p, shadow("#000000", 60.0, 180.0, 4.0, 8.0)); }
+        "word_background" => { merge(&mut p, font("Inter", "ExtraBold", 80.0)); merge(&mut p, stroke("#000000", 2.0)); }
+        "karaoke_pop" => { merge(&mut p, font("League Spartan", "Black", 88.0)); merge(&mut p, json!({"caps": "All Caps"})); merge(&mut p, shadow("#000000", 50.0, 180.0, 3.0, 12.0)); }
+        "karaoke_highlight" => { merge(&mut p, font("Inter", "ExtraBold", 78.0)); merge(&mut p, stroke("#000000", 2.0)); }
+        "comic" => { merge(&mut p, font("Fredoka", "Bold", 92.0)); merge(&mut p, json!({"fill_color": "#ffd640"})); merge(&mut p, stroke("#000000", 6.0)); merge(&mut p, stroke2("#ffffff", 10.0)); merge(&mut p, shadow("#000000", 100.0, 135.0, 8.0, 0.0)); }
+        "fire" => { merge(&mut p, font("Anton", "Regular", 110.0)); merge(&mut p, json!({"tracking": 18.2})); merge(&mut p, grad("#ffe678", "#780a00", 90.0)); merge(&mut p, shadow("#ff7800", 80.0, 180.0, 0.0, 22.0)); }
+        "bulky" => { merge(&mut p, font("Archivo Black", "Regular", 78.0)); merge(&mut p, json!({"align": "Left", "background": true, "background_color": "#000000", "background_opacity": 92, "background_size": px(8.0), "background_radius": px(2.0)})); }
+        "sticker" => { merge(&mut p, font("Plus Jakarta Sans", "ExtraBold", 80.0)); merge(&mut p, stroke("#ff3b30", 4.0)); merge(&mut p, stroke2("#ffffff", 14.0)); merge(&mut p, shadow("#000000", 35.0, 180.0, 4.0, 0.0)); }
+        "glitch" => { merge(&mut p, font("DM Sans", "ExtraBold", 88.0)); }
+        _ => return None,
+    }
+    Some(p)
+}
+
+/// Rangos (índices de carácter) de cada palabra de `text`.
+fn word_ranges(text: &str) -> Vec<(usize, usize)> {
+    let mut out = Vec::new();
+    let mut start: Option<usize> = None;
+    let mut n = 0usize;
+    for (i, c) in text.chars().enumerate() {
+        n = i + 1;
+        if c.is_whitespace() { if let Some(a) = start.take() { out.push((a, i)); } }
+        else if start.is_none() { start = Some(i); }
+    }
+    if let Some(a) = start { out.push((a, n)); }
+    out
+}
+
+/// Acentos por palabra estáticos del preset (runs vacíos limpian los anteriores).
+fn word_runs(preset: &str, text: &str, k: f64) -> Vec<Value> {
+    let words = word_ranges(text);
+    match preset {
+        "one_word_colour" => words.iter().enumerate().filter(|(i, _)| i % 3 == 0)
+            .map(|(_, (a, b))| json!({"start": a, "end": b, "fill": [1.0, 0.231, 0.188, 1.0]})).collect(),
+        "bulky" => words.first().map(|(a, b)| json!({"start": a, "end": b, "size": (78.0 * 1.35 * k).round()})).into_iter().collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// Aplica un preset Drift completo (apariencia + acentos por palabra) a un clip de texto.
+pub(crate) fn apply_preset(s: &mut Session, id: u64, preset: &str) -> Result<(), MobileError> {
+    let (_, seq) = model::sequence(s)?;
+    let k = f64::from(seq.settings.width.min(seq.settings.height).max(1)) / 1080.0;
+    let props = drift_props(preset, k).ok_or_else(|| MobileError::Command(format!("Unknown style {preset}.")))?;
+    let (cx, cy) = center(s, id).unwrap_or((0.0, 0.0));
+    ex(s, "graphics.set", json!({"clip": id, "layer": 0, "props": props}))?;
+    let v = ex(s, "graphics.list", json!({"clip": id}))?;
+    let text = v["layers"][0]["text"].as_str().unwrap_or("").to_string();
+    ex(s, "graphics.setRuns", json!({"clip": id, "layer": 0, "runs": word_runs(preset, &text, k)}))?;
+    recenter(s, id, cx, cy).map_err(|e| MobileError::Command(e.to_string()))?;
+    Ok(())
+}

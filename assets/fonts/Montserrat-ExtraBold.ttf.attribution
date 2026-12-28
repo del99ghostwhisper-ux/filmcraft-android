@@ -1,0 +1,8 @@
+asset:        Montserrat-ExtraBold.ttf
+title:        Montserrat ExtraBold (text engine / graphics)
+author:       The Montserrat Project Authors
+source:       https://fonts.google.com/specimen/Montserrat
+license:      OFL-1.1
+license-file: assets/fonts/OFL-Montserrat.txt
+added:        2026-12-28 for Drift-style text presets
+notes:        Unmodified static font, bundled via include_bytes! in crates/text/src/fonts.rs.

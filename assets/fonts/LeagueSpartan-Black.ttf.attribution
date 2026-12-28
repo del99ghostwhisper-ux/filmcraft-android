@@ -1,0 +1,8 @@
+asset:        LeagueSpartan-Black.ttf
+title:        League Spartan Black (text engine / graphics)
+author:       The League Spartan Project Authors
+source:       https://fonts.google.com/specimen/League+Spartan
+license:      OFL-1.1
+license-file: assets/fonts/OFL-LeagueSpartan.txt
+added:        2026-12-28 for Drift-style text presets
+notes:        Unmodified static font, bundled via include_bytes! in crates/text/src/fonts.rs.

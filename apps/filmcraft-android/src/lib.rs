@@ -607,6 +607,11 @@ impl MobileSession {
         if all { text::set_style_everywhere(&mut s, &style) } else { text::set_style(&mut s, clip, &style, merge) }
     }
 
+    /// Apply a full Drift-style preset (appearance + per-word accents) to a text clip.
+    pub fn apply_text_preset(&self, clip: u64, preset: String) -> Result<(), MobileError> {
+        text::apply_preset(&mut self.lock(), clip, &preset)
+    }
+
     /// The style preset `preset` (empty = the plain style) would give `clip`.
     pub fn text_preset_style(&self, clip: u64, preset: String) -> Result<TextStyle, MobileError> {
         let own = text::style(&self.lock(), clip)?;

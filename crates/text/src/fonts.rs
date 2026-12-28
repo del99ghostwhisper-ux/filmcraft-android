@@ -22,7 +22,17 @@ pub static INTER_SEMIBOLD: &[u8] = include_bytes!("../../../assets/fonts/Inter-S
 pub static INTER_BOLD: &[u8] = include_bytes!("../../../assets/fonts/Inter-Bold.ttf");
 pub static INTER_ITALIC: &[u8] = include_bytes!("../../../assets/fonts/Inter-Italic.ttf");
 pub static JETBRAINS_MONO_REGULAR: &[u8] = include_bytes!("../../../assets/fonts/JetBrainsMono-Regular.ttf");
-pub static NOTO_SERIF_REGULAR: &[u8] = include_bytes!("../../../assets/fonts/NotoSerif-Regular.ttf");
+pub static NOTO_SERIF_REGULAR: &[u8] = include_bytes!("../../../assets/fonts/NotoSerif-Regular.ttf");pub static ANTON_REGULAR: &[u8] = include_bytes!("../../../assets/fonts/Anton-Regular.ttf");
+pub static BEBAS_NEUE_REGULAR: &[u8] = include_bytes!("../../../assets/fonts/BebasNeue-Regular.ttf");
+pub static ARCHIVO_BLACK_REGULAR: &[u8] = include_bytes!("../../../assets/fonts/ArchivoBlack-Regular.ttf");
+pub static FREDOKA_SEMIBOLD: &[u8] = include_bytes!("../../../assets/fonts/Fredoka-SemiBold.ttf");
+pub static FREDOKA_BOLD: &[u8] = include_bytes!("../../../assets/fonts/Fredoka-Bold.ttf");
+pub static MONTSERRAT_EXTRABOLD: &[u8] = include_bytes!("../../../assets/fonts/Montserrat-ExtraBold.ttf");
+pub static LEAGUE_SPARTAN_BLACK: &[u8] = include_bytes!("../../../assets/fonts/LeagueSpartan-Black.ttf");
+pub static PLUS_JAKARTA_EXTRABOLD: &[u8] = include_bytes!("../../../assets/fonts/PlusJakartaSans-ExtraBold.ttf");
+pub static DM_SANS_EXTRABOLD: &[u8] = include_bytes!("../../../assets/fonts/DMSans-ExtraBold.ttf");
+pub static INTER_EXTRABOLD: &[u8] = include_bytes!("../../../assets/fonts/Inter-ExtraBold.ttf");
+
 
 /// A font from the optional craft-fonts build input (empty unless built with `CRAFT_FONTS_DIR`; see
 /// `build.rs` and storytold/craft-fonts `docs/integration.md`).
@@ -329,7 +339,7 @@ fn db() -> &'static RwLock<Db> {
         };
         let fallback = Arc::new(Face { id: 0, info, bytes: OnceLock::new(), shaper: OnceLock::new() });
         let mut db = Db { faces: Vec::new(), fallback, scanned: false };
-        for b in [INTER_REGULAR, INTER_MEDIUM, INTER_SEMIBOLD, INTER_BOLD, INTER_ITALIC, JETBRAINS_MONO_REGULAR, NOTO_SERIF_REGULAR] {
+        for b in [INTER_REGULAR, INTER_MEDIUM, INTER_SEMIBOLD, INTER_BOLD, INTER_ITALIC, JETBRAINS_MONO_REGULAR, NOTO_SERIF_REGULAR, ANTON_REGULAR, BEBAS_NEUE_REGULAR, ARCHIVO_BLACK_REGULAR, FREDOKA_SEMIBOLD, FREDOKA_BOLD, MONTSERRAT_EXTRABOLD, LEAGUE_SPARTAN_BLACK, PLUS_JAKARTA_EXTRABOLD, DM_SANS_EXTRABOLD, INTER_EXTRABOLD] {
             for n in read_faces_bytes(b) {
                 push(&mut db, info_from(n, FaceData::Static(b), "bundled"));
             }

@@ -666,6 +666,8 @@ class EditorController(
 
     fun setTextStyle(clip: ULong, style: TextStyle, merge: Boolean, all: Boolean = false) = quickEdit { setTextStyle(clip, style, merge, all) }
 
+    fun applyTextPreset(clip: ULong, preset: String) = quickEdit { applyTextPreset(clip, preset) }
+
     // ---- speech ----
 
     /** Speech of [st] to hear before adding it (null when it can't be made; the user is told). */
