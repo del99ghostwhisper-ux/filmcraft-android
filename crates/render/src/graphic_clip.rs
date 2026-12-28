@@ -367,38 +367,6 @@ pub fn raster_layer(spec: &LayerSpec, m: &Xform, cw: usize, ch: usize) -> Option
     if let Some(p) = &shape {
         fill_into(p, &mut cover, -x0 as f32, -y0 as f32);
     }
-    if let Some((gc, gblur, gop)) = &ap.glow {
-            let mut glow_mask = cover.clone();
-            let glow_blur_px = gblur * s / 3.0;
-            if glow_blur_px > 0.0 {
-                glow_mask = mask::blur(&glow_mask, glow_blur_px);
-            }
-            let mut glow_px = vec![0.0f32; w * h * 4];
-            over_mask(&mut glow_px, &glow_mask, *gc);
-            for i in 0..(w * h * 4) {
-                glow_px[i] *= gop;
-            }
-            for i in 0..(w * h * 4) {
-                px[i] = glow_px[i] + px[i] * (1.0 - glow_px[i] / 255.0);
-            }
-        }
-        if let Some((ec, edepth, eangle, edarken)) = &ap.extrude {
-            let steps = edepth.max(1.0) as usize;
-            let angle_rad = eangle.to_radians();
-            let dx = angle_rad.cos() * edepth / steps as f32;
-            let dy = angle_rad.sin() * edepth / steps as f32;
-            for step in 1..=steps {
-                let offset_x = (dx * step as f32).round() as i32;
-                let offset_y = (dy * step as f32).round() as i32;
-                let mut extrude_mask = mask::offset(&cover, offset_x, offset_y);
-                let darken = 1.0 - edarken * (step as f32 / steps as f32);
-                let mut extrude_px = vec![0.0f32; w * h * 4];
-                over_mask(&mut extrude_px, &extrude_mask, [ec[0] * darken, ec[1] * darken, ec[2] * darken, ec[3]]);
-                for i in 0..(w * h * 4) {
-                    px[i] = extrude_px[i] + px[i] * (1.0 - extrude_px[i] / 255.0);
-                }
-            }
-        }
         let mut strokes: Vec<(Mask, [f32; 4])> = ap.strokes.iter().map(|(c, sw, k)| (mask::stroke(&cover, sw * s, stroke_kind(*k)), *c)).collect();
     let outer = |k: u32| k != 1 && k != 2;
     // an outer stroke mask includes the shape so the fill sits on it without a seam; with the
@@ -417,6 +385,23 @@ pub fn raster_layer(spec: &LayerSpec, m: &Xform, cw: usize, ch: usize) -> Option
         (bm, c)
     });
     let mut px = vec![0.0f32; w * h * 4];
+        if let Some((ec, edepth, eangle, edarken)) = &ap.extrude {
+            let steps = edepth.max(1.0) as usize;
+            let angle_rad = eangle.to_radians();
+            let dx = angle_rad.cos() * edepth / steps as f32;
+            let dy = angle_rad.sin() * edepth / steps as f32;
+            for step in 1..=steps {
+                let offset_x = (dx * step as f32).round() as i32;
+                let offset_y = (dy * step as f32).round() as i32;
+                let mut extrude_mask = mask::offset(&cover, offset_x, offset_y);
+                let darken = 1.0 - edarken * (step as f32 / steps as f32);
+                let mut extrude_px = vec![0.0f32; w * h * 4];
+                over_mask(&mut extrude_px, &extrude_mask, [ec[0] * darken, ec[1] * darken, ec[2] * darken, ec[3]]);
+                for i in 0..(w * h * 4) {
+                    px[i] = extrude_px[i] + px[i] * (1.0 - extrude_px[i] / 255.0);
+                }
+            }
+        }
     if let Some(sh) = &ap.shadow {
         let mut u = if ap.fill.is_some() { cover.clone() } else { Mask::new(w, h) };
         for (sm, _) in &strokes {
@@ -436,7 +421,22 @@ pub fn raster_layer(spec: &LayerSpec, m: &Xform, cw: usize, ch: usize) -> Option
         over_mask(&mut px, bm, premul_linear(*c));
     }
     // outer strokes sit under the fill; centre and inner strokes are drawn over it
-    for ((sm, c), (_, _, k)) in strokes.iter().zip(&ap.strokes).rev() {
+    if let Some((gc, gblur, gop)) = &ap.glow {
+            let mut glow_mask = cover.clone();
+            let glow_blur_px = gblur * s / 3.0;
+            if glow_blur_px > 0.0 {
+                glow_mask = mask::blur(&glow_mask, glow_blur_px);
+            }
+            let mut glow_px = vec![0.0f32; w * h * 4];
+            over_mask(&mut glow_px, &glow_mask, *gc);
+            for i in 0..(w * h * 4) {
+                glow_px[i] *= gop;
+            }
+            for i in 0..(w * h * 4) {
+                px[i] = glow_px[i] + px[i] * (1.0 - glow_px[i] / 255.0);
+            }
+        }
+        for ((sm, c), (_, _, k)) in strokes.iter().zip(&ap.strokes).rev() {
         if outer(*k) {
             over_mask(&mut px, sm, premul_linear(*c));
         }
