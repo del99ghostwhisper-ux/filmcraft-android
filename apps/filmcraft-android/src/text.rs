@@ -447,6 +447,7 @@ fn drift_props(id: &str, k: f64) -> Option<Value> {
     let stroke2 = |c: &str, w: f64| json!({"stroke2": true, "stroke2_color": c, "stroke2_width": px(w), "stroke2_type": "Outer"});
     let shadow = |c: &str, op: f64, ang: f64, d: f64, blur: f64| json!({"shadow": true, "shadow_color": c, "shadow_opacity": op, "shadow_angle": ang, "shadow_distance": px(d), "shadow_size": 0, "shadow_blur": px(blur)});
     let grad = |a: &str, b: &str, ang: f64| json!({"fill_kind": "Linear Gradient", "gradient_start": a, "gradient_end": b, "gradient_angle": ang, "fill_color": a});
+    let grad3 = |a: &str, m: &str, mp: f64, b: &str, ang: f64| json!({"fill_kind": "Linear Gradient", "gradient_start": a, "gradient_mid_on": true, "gradient_mid": m, "gradient_mid_pos": mp, "gradient_end": b, "gradient_angle": ang, "fill_color": a});
     let mut p = json!({
         "fill": true, "fill_kind": "Solid", "fill_color": "#ffffff",
         "stroke": false, "stroke_color": "#000000", "stroke_width": 0, "stroke_type": "Outer",
@@ -457,7 +458,7 @@ fn drift_props(id: &str, k: f64) -> Option<Value> {
     });
     let merge = |p: &mut Value, v: Value| { for (kk, vv) in v.as_object().unwrap() { p[kk.as_str()] = vv.clone(); } };
     match id {
-        "impact" => { merge(&mut p, font("Anton", "Regular", 120.0)); merge(&mut p, json!({"tracking": 16.7})); merge(&mut p, grad("#ffe678", "#780a00", 90.0)); merge(&mut p, stroke("#000000", 4.0)); merge(&mut p, shadow("#000000", 60.0, 180.0, 8.0, 14.0)); }
+        "impact" => { merge(&mut p, font("Anton", "Regular", 120.0)); merge(&mut p, json!({"tracking": 16.7})); merge(&mut p, grad3("#ffe678", "#ff5014", 50.0, "#780a00", 90.0)); merge(&mut p, stroke("#000000", 4.0)); merge(&mut p, shadow("#000000", 60.0, 180.0, 8.0, 14.0)); }
         "pop" => { merge(&mut p, font("Fredoka", "SemiBold", 80.0)); merge(&mut p, grad("#ff6ec7", "#7873f5", 0.0)); merge(&mut p, stroke("#ffffff", 5.0)); merge(&mut p, stroke2("#000000", 9.0)); }
         "neon" => { merge(&mut p, font("Bebas Neue", "Regular", 110.0)); merge(&mut p, json!({"tracking": 36.4})); merge(&mut p, json!({"fill_color": "#ebffff"})); merge(&mut p, stroke("#00dcff", 2.0)); merge(&mut p, shadow("#00dcff", 50.0, 180.0, 0.0, 40.0)); }
         "hormozi" => { merge(&mut p, font("Anton", "Regular", 96.0)); merge(&mut p, json!({"caps": "All Caps"})); merge(&mut p, stroke("#000000", 9.0)); merge(&mut p, shadow("#000000", 60.0, 180.0, 6.0, 10.0)); }
@@ -466,7 +467,7 @@ fn drift_props(id: &str, k: f64) -> Option<Value> {
         "karaoke_pop" => { merge(&mut p, font("League Spartan", "Black", 88.0)); merge(&mut p, json!({"caps": "All Caps"})); merge(&mut p, shadow("#000000", 50.0, 180.0, 3.0, 12.0)); }
         "karaoke_highlight" => { merge(&mut p, font("Inter", "ExtraBold", 78.0)); merge(&mut p, stroke("#000000", 2.0)); }
         "comic" => { merge(&mut p, font("Fredoka", "Bold", 92.0)); merge(&mut p, json!({"fill_color": "#ffd640"})); merge(&mut p, stroke("#000000", 6.0)); merge(&mut p, stroke2("#ffffff", 10.0)); merge(&mut p, shadow("#000000", 100.0, 135.0, 8.0, 0.0)); }
-        "fire" => { merge(&mut p, font("Anton", "Regular", 110.0)); merge(&mut p, json!({"tracking": 18.2})); merge(&mut p, grad("#ffe678", "#780a00", 90.0)); merge(&mut p, shadow("#ff7800", 80.0, 180.0, 0.0, 22.0)); }
+        "fire" => { merge(&mut p, font("Anton", "Regular", 110.0)); merge(&mut p, json!({"tracking": 18.2})); merge(&mut p, grad3("#ffe678", "#ff5014", 50.0, "#780a00", 90.0)); merge(&mut p, shadow("#ff7800", 80.0, 180.0, 0.0, 22.0)); }
         "bulky" => { merge(&mut p, font("Archivo Black", "Regular", 78.0)); merge(&mut p, json!({"align": "Left", "background": true, "background_color": "#000000", "background_opacity": 92, "background_size": px(8.0), "background_radius": px(2.0)})); }
         "sticker" => { merge(&mut p, font("Plus Jakarta Sans", "ExtraBold", 80.0)); merge(&mut p, stroke("#ff3b30", 4.0)); merge(&mut p, stroke2("#ffffff", 14.0)); merge(&mut p, shadow("#000000", 35.0, 180.0, 4.0, 0.0)); }
         "glitch" => { merge(&mut p, font("DM Sans", "ExtraBold", 88.0)); }

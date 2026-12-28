@@ -216,7 +216,7 @@ fn over_linear_gradient(px: &mut [f32], msk: &Mask, grad: &LinearGradient, lb: [
     let corners = [(lb[0], lb[1]), (lb[2], lb[1]), (lb[0], lb[3]), (lb[2], lb[3])];
     let half = corners.iter().map(|(x, y)| ((x - cx) * ax + (y - cy) * ay).abs()).fold(1e-3_f32, f32::max);
     let w = msk.w;
-    let (start, end) = (grad.start, grad.end);
+    let (start, end) = (grad.start, grad.end); let mp = (grad.mid_pos / 100.0).clamp(0.0, 1.0);
     px.par_chunks_mut(4 * w).enumerate().for_each(|(row, dest)| {
         let py = origin.1 as f32 + row as f32 + 0.5;
         let mrow = &msk.a[row * w..(row + 1) * w];
@@ -226,7 +226,7 @@ fn over_linear_gradient(px: &mut [f32], msk: &Mask, grad: &LinearGradient, lb: [
             }
             let (lx, ly) = apply(inv, origin.0 as f32 + col as f32 + 0.5, py);
             let t = (((((lx - cx) * ax + (ly - cy) * ay) / half) + 1.0) * 0.5).clamp(0.0, 1.0);
-            let c = premul_linear_lerp(start, end, t);
+            let c = match grad.mid { Some(mid) if t <= mp => premul_linear_lerp(start, mid, if mp <= 0.0 { 0.0 } else { t / mp }), Some(mid) => premul_linear_lerp(mid, end, if mp >= 1.0 { 1.0 } else { (t - mp) / (1.0 - mp) }), None => premul_linear_lerp(start, end, t), };
             let k = 1.0 - c[3] * cov;
             for i in 0..4 {
                 p[i] = c[i] * cov + p[i] * k;

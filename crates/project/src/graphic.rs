@@ -104,6 +104,9 @@ fn appearance() -> Vec<ParamDef> {
         co("gradient_start", "Gradient Start", [1.0, 1.0, 1.0, 1.0], A),
         co("gradient_end", "Gradient End", [0.15, 0.15, 0.15, 1.0], A),
         p("gradient_angle", "Gradient Angle", ParamKind::Angle, ParamValue::Float(0.0), true, A),
+        bo("gradient_mid_on", "Gradient Mid Stop", false, A),
+        co("gradient_mid", "Gradient Mid Color", [1.0, 0.31, 0.08, 1.0], A),
+        fl("gradient_mid_pos", "Gradient Mid Position", 50.0, (0.0, 100.0), (0.0, 100.0), "%", A),
         bo("stroke", "Stroke", false, A),
         co("stroke_color", "Stroke Color", [0.0, 0.0, 0.0, 1.0], A),
         fl("stroke_width", "Stroke Width", 4.0, (0.0, 1000.0), (0.0, 100.0), "", A),
@@ -197,6 +200,9 @@ pub struct LinearGradient {
     pub start: [f32; 4],
     pub end: [f32; 4],
     pub angle: f32,
+    /// Optional middle stop; when set the ramp runs start to mid to end split at mid_pos percent.
+    pub mid: Option<[f32; 4]>,
+    pub mid_pos: f32,
 }
 
 /// Fill / strokes / background / shadow of a layer (colours are sRGB-encoded straight RGBA).
@@ -398,6 +404,8 @@ pub fn eval_layer(e: &EffectInstance, t: Tick, frame: (u32, u32)) -> Option<Laye
                 start: cc(e, "gradient_start", t),
                 end: cc(e, "gradient_end", t),
                 angle: ff(e, "gradient_angle", t),
+                mid: bb(e, "gradient_mid_on", t).then(|| cc(e, "gradient_mid", t)),
+                mid_pos: ff(e, "gradient_mid_pos", t),
             }),
             strokes,
             background,
