@@ -1096,7 +1096,7 @@ pub fn commands() -> Vec<CommandSpec> {
                 s.edit_sequence_as("Set Word Styles", None, |q, _, _| {
                     let (_, it) = q.find_item_mut(clip).ok_or(filmcraft_edit::EditError::NoItem(clip))?;
                     let e = it.effects.get_mut(ei).ok_or_else(|| bad("graphics.setRuns", "no such layer"))?;
-                    e.layer.get_or_insert_with(Default::default()).runs = runs.clone();
+                    e.layer.get_or_insert_with(Default::default).runs = runs.clone();
                     Ok(())
                 })?;
                 Ok(Value::Null)
