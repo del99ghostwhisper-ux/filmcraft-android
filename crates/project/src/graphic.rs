@@ -401,6 +401,14 @@ pub fn eval_layer(e: &EffectInstance, t: Tick, frame: (u32, u32)) -> Option<Laye
         let d = ff(e, "shadow_distance", t);
         Shadow { color: c, offset: (a.cos() * d, a.sin() * d), size: ff(e, "shadow_size", t).max(0.0), blur: ff(e, "shadow_blur", t).max(0.0) }
     });
+        let glow = bb(e, "glow_on", t).then(|| {
+            let mut c = cc(e, "glow_color", t);
+            c[3] *= (ff(e, "glow_opacity", t) / 100.0).clamp(0.0, 1.0);
+            (c, ff(e, "glow_blur", t).max(0.0), 1.0)
+        });
+        let extrude = bb(e, "extrude_on", t).then(|| {
+            (cc(e, "extrude_color", t), ff(e, "extrude_depth", t).max(0.0), ff(e, "extrude_angle", t), ff(e, "extrude_darken", t).clamp(0.0, 1.0))
+        });
     let pos = vv(e, "position", t);
     let position = if pos.x.is_nan() || pos.y.is_nan() { Vec2::new(frame.0 as f64 / 2.0, frame.1 as f64 / 2.0) } else { pos };
     let s = ff(e, "scale", t) as f64 / 100.0;
@@ -422,8 +430,10 @@ pub fn eval_layer(e: &EffectInstance, t: Tick, frame: (u32, u32)) -> Option<Laye
             }),
             strokes,
             background,
-            shadow,
-        },
+                shadow,
+                glow,
+                extrude,
+                },
         transform: LayerTransform {
             position,
             anchor: vv(e, "anchor", t),
