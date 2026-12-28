@@ -500,7 +500,7 @@ fn word_runs(preset: &str, text: &str, k: f64) -> Vec<Value> {
             .map(|(_, (a, b))| json!({"start": a, "end": b, "fill": [1.0, 0.231, 0.188, 1.0]})).collect(),
         "word_background" => words.iter().map(|(a, b)| json!({"start": a, "end": b, "pill": [[0.898, 0.157, 0.157, 1.0], 8.0, 6.0]})).collect(),
         "karaoke_highlight" => words.iter().map(|(a, b)| json!({"start": a, "end": b, "pill": [[0.133, 0.773, 0.369, 1.0], 8.0, 8.0]})).collect(),
-        "bulky" => words.iter().map(|(a, b)| json!({"start": a, "end": b, "pill": [[0.0, 0.0, 0.0, 0.92], 8.0, 2.0], "size": if words.first() == Some(&(a, b)) { (78.0 * 1.35 * k).round() } else { 78.0 * k }})).collect(),
+        "bulky" => words.iter().enumerate().map(|(i, (a, b))| json!({"start": a, "end": b, "pill": [[0.0, 0.0, 0.0, 0.92], 8.0, 2.0], "size": if i == 0 { (78.0 * 1.35 * k).round() } else { 78.0 * k }})).collect(),
         _ => Vec::new(),
     }
 }
