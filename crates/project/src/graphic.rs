@@ -230,6 +230,9 @@ pub struct Appearance {
     pub glow: Option<([f32; 4], f32, f32)>,
     /// (color, depth px, angle degrees, darken 0..1). N copies of the cover offset and darkened behind the fill.
     pub extrude: Option<([f32; 4], f32, f32, f32)>,
+    /// Karaoke progress (0.0 to 1.0). Animatable.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub karaoke_progress: Option<f32>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -433,6 +436,7 @@ pub fn eval_layer(e: &EffectInstance, t: Tick, frame: (u32, u32)) -> Option<Laye
                 shadow,
                 glow,
                 extrude,
+            karaoke_progress: if e.params.contains_key("karaoke_progress") { Some(ff(e, "karaoke_progress", t)) } else { None },
                 },
         transform: LayerTransform {
             position,

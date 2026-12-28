@@ -467,6 +467,9 @@ pub fn raster_layer(spec: &LayerSpec, m: &Xform, cw: usize, ch: usize) -> Option
             LayerContent::Text(t) => t.runs.iter().map(|(_, s)| s.pill).collect(),
             _ => Vec::new(),
         };
+        let karaoke_n = ap.karaoke_progress.map(|p| ((p * run_pills.len() as f32).ceil() as usize).min(run_pills.len())).unwrap_or(usize::MAX);
+        let run_fills: Vec<Option<[f32; 4]>> = run_fills.into_iter().enumerate().map(|(i, f)| if i < karaoke_n { f } else { None }).collect();
+        let run_pills: Vec<Option<([f32; 4], f32, f32)>> = run_pills.into_iter().enumerate().map(|(i, p)| if i < karaoke_n { p } else { None }).collect();
     if run_pills.iter().any(Option::is_some) {
             if let Some(layout) = &text {
                 paint_pills(&mut px, layout, m, &run_pills, (x0, y0));

@@ -254,7 +254,8 @@ fun TextStylePanel(ed: EditorController, c: ClipInfo, close: () -> Unit, modifie
                 StyleTab.Color -> ColorTab(st) { s, merge -> update(s, merge) }
                 StyleTab.Layout -> LayoutTab(st) { s, merge -> update(s, merge) }
                 StyleTab.Effects -> Text("Effects coming soon!", style = FcType.Body)
-                StyleTab.Animation -> Text("Animation coming soon!", style = FcType.Body)
+                StyleTab.Animation -> AnimationTab(ed, c, st) { s, merge -> update(s, merge) }
+
                 
             }
         }
@@ -271,7 +272,9 @@ private data class DriftTextPreset(
     val background: UInt? = null,
 )
 
-private val ENGINE_PRESETS = setOf(
+""private val ENGINE_PRESETS = setOf(
+    "wave", "pulse", "breathe", "float", "jitter", "sway", "swing", "flicker", "color_pulse", "tracking_drift", "slow_zoom", "karaoke_bounce",
+    "wave", "pulse", "breathe", "float", "jitter", "sway", "swing", "flicker", "color_pulse", "tracking_drift", "slow_zoom", "karaoke_bounce",
     "impact", "pop", "neon", "hormozi", "one_word_colour", "word_background",
     "karaoke_pop", "karaoke_highlight", "comic", "fire", "bulky", "sticker", "glitch",
 )
@@ -294,6 +297,30 @@ private val DRIFT_TEXT_PRESETS = listOf(
     DriftTextPreset("sentence_background", "Sentence background", "Read this carefully", "Inter", "Bold", 0xFF000000u, 0xFFFFD60Au),
     DriftTextPreset("karaoke_pop", "Karaoke pop", "Sing along with me", "League Spartan", "Black", 0xFFFFFFFFu),
     DriftTextPreset("karaoke_highlight", "Karaoke highlight", "Follow the bouncing words", "Inter", "ExtraBold", 0xFFFFFFFFu),
+    DriftTextPreset("wave", "Wave", "Riding the wave", "Inter", "Bold", 0xFFFFFFFFu),
+    DriftTextPreset("pulse", "Pulse", "Pulse effect", "Inter", "Bold", 0xFFFFFFFFu),
+    DriftTextPreset("breathe", "Breathe", "Breathing text", "Inter", "Regular", 0xFFFFFFFFu),
+    DriftTextPreset("float", "Float", "Floating away", "Inter", "Medium", 0xFFFFFFFFu),
+    DriftTextPreset("jitter", "Jitter", "Jittery motion", "Inter", "Bold", 0xFFFFFFFFu),
+    DriftTextPreset("sway", "Sway", "Swaying gently", "Inter", "Regular", 0xFFFFFFFFu),
+    DriftTextPreset("swing", "Swing", "Swinging high", "Inter", "SemiBold", 0xFFFFFFFFu),
+    DriftTextPreset("flicker", "Flicker", "Flickering light", "Inter", "Bold", 0xFFFFFFFFu),
+    DriftTextPreset("color_pulse", "Color Pulse", "Colorful pulse", "Inter", "Bold", 0xFF00FF00u),
+    DriftTextPreset("tracking_drift", "Tracking Drift", "Letters drift apart", "Inter", "Bold", 0xFFFFFFFFu),
+    DriftTextPreset("slow_zoom", "Slow Zoom", "Zooming in slowly", "Inter", "Bold", 0xFFFFFFFFu),
+    DriftTextPreset("karaoke_bounce", "Karaoke Bounce", "Bouncy karaoke", "Inter", "Bold", 0xFFFFFFFFu),
+    DriftTextPreset("wave", "Wave", "Riding the wave", "Inter", "Bold", 0xFFFFFFFFu),
+    DriftTextPreset("pulse", "Pulse", "Pulse effect", "Inter", "Bold", 0xFFFFFFFFu),
+    DriftTextPreset("breathe", "Breathe", "Breathing text", "Inter", "Regular", 0xFFFFFFFFu),
+    DriftTextPreset("float", "Float", "Floating away", "Inter", "Medium", 0xFFFFFFFFu),
+    DriftTextPreset("jitter", "Jitter", "Jittery motion", "Inter", "Bold", 0xFFFFFFFFu),
+    DriftTextPreset("sway", "Sway", "Swaying gently", "Inter", "Regular", 0xFFFFFFFFu),
+    DriftTextPreset("swing", "Swing", "Swinging high", "Inter", "SemiBold", 0xFFFFFFFFu),
+    DriftTextPreset("flicker", "Flicker", "Flickering light", "Inter", "Bold", 0xFFFFFFFFu),
+    DriftTextPreset("color_pulse", "Color Pulse", "Colorful pulse", "Inter", "Bold", 0xFF00FF00u),
+    DriftTextPreset("tracking_drift", "Tracking Drift", "Letters drift apart", "Inter", "Bold", 0xFFFFFFFFu),
+    DriftTextPreset("slow_zoom", "Slow Zoom", "Zooming in slowly", "Inter", "Bold", 0xFFFFFFFFu),
+    DriftTextPreset("karaoke_bounce", "Karaoke Bounce", "Bouncy karaoke", "Inter", "Bold", 0xFFFFFFFFu),
     DriftTextPreset("mirage", "Mirage", "Soft and dreamy", "Serif", "Medium", 0xFFBF5AF2u, 0xFF1C0F2Eu),
     DriftTextPreset("underline", "Underline", "Underline this line", "Inter", "SemiBold", 0xFFFFFFFFu),
     DriftTextPreset("bulky", "Bulky", "Big first word", "Archivo Black", "Regular", 0xFFFFFFFFu, 0xEB000000u),
