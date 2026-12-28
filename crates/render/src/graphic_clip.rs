@@ -245,7 +245,7 @@ fn paint_pills(px: &mut [f32], layout: &Layout, m: &Xform, run_pills: &[Option<(
                 let y = rect[1] - pad + origin.1 as f32;
                 let w = rect[2] - rect[0] + pad * 2.0;
                 let h = rect[3] - rect[1] + pad * 2.0;
-                let path = filmcraft_text::Path::round_rect(x, y, x + w, y + h, radius);
+                let path = filmcraft_text::Path::round_rect(x, y, x + w, y + h, *radius);
                 let mut mask = Mask::new(px.len() / 4, 1);
                 fill_into(&path, &mut mask, 0.0, 0.0);
                 over_mask(px, &mask, premul_linear(*color));
