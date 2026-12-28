@@ -411,7 +411,7 @@ pub fn raster_layer(spec: &LayerSpec, m: &Xform, cw: usize, ch: usize) -> Option
             for step in 1..=steps {
                 let offset_x = (dx * step as f32).round() as i32;
                 let offset_y = (dy * step as f32).round() as i32;
-                let mut extrude_mask = mask::offset(&cover, offset_x, offset_y);
+                let extrude_mask = mask::offset(&cover, offset_x, offset_y);
                 let darken = 1.0 - edarken * (step as f32 / steps as f32);
                 let mut extrude_px = vec![0.0f32; w * h * 4];
                 over_mask(&mut extrude_px, &extrude_mask, [ec[0] * darken, ec[1] * darken, ec[2] * darken, ec[3]]);
