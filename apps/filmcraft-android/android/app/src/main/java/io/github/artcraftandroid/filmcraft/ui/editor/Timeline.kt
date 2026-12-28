@@ -251,15 +251,7 @@ fun Timeline(ed: EditorController, modifier: Modifier = Modifier, compact: Boole
                             val cx = g.x(tick).coerceIn(r.left + 6f * d, (r.right - 6f * d).coerceAtLeast(r.left + 6f * d))
                             val cy = r.top + 10f * d
                             val s = 4.5f * d
-                            val path = Path().apply {
-                                moveTo(cx, cy - s)
-                                lineTo(cx + s, cy)
-                                lineTo(cx, cy + s)
-                                lineTo(cx - s, cy)
-                                close()
-                            }
-                            drawPath(path, Color(0xFFFF8A00))
-                            drawPath(path, Color.White, style = Stroke(width = 1.5f * d))
+                                drawKeyframeDiamond(cx, cy, s, d, tick == ed.playhead)
                         }
                     }
                 }
@@ -309,16 +301,11 @@ fun Timeline(ed: EditorController, modifier: Modifier = Modifier, compact: Boole
                         val mediaTick = ed.playhead.coerceIn(barClip.start, barClip.start + barClip.duration) - barClip.start
                         val marked = ed.keyframeMarks.contains(barClip.id to mediaTick)
                         Canvas(Modifier.size(18.dp)) {
-                            val s = size.minDimension / 2f
-                            val p = Path().apply {
-                                moveTo(s, 0f)
-                                lineTo(size.width, s)
-                                lineTo(s, size.height)
-                                lineTo(0f, s)
-                                close()
-                            }
-                            drawPath(p, if (marked) Fc.Accent else Color(0xFFFF8A00))
-                        }
+                        val c = size.minDimension / 2f
+                        val unit = size.minDimension / 18f
+                        val s = c * 0.78f
+                        drawKeyframeDiamond(c, c, s, unit, marked)
+                    }
 
                         Text("Keyframe", style = FcType.Label, color = Fc.Title, maxLines = 1)
                     }
@@ -579,15 +566,7 @@ private fun DrawScope.drawTimeline(g: Geometry, ed: EditorController, measurer: 
                     val cx = g.x(tick).coerceIn(r.left + 6f * dp, (r.right - 6f * dp).coerceAtLeast(r.left + 6f * dp))
                     val cy = r.top + 10f * dp
                     val s = 4.5f * dp
-                    val path = Path().apply {
-                        moveTo(cx, cy - s)
-                        lineTo(cx + s, cy)
-                        lineTo(cx, cy + s)
-                        lineTo(cx - s, cy)
-                        close()
-                    }
-                    drawPath(path, Color(0xFFFF8A00))
-                    drawPath(path, Color.White, style = Stroke(width = 1.5f * dp))
+                                drawKeyframeDiamond(cx, cy, s, dp, tick == ed.playhead)
                 }
             }
         }
@@ -905,3 +884,27 @@ private val imageBitmaps = java.util.WeakHashMap<android.graphics.Bitmap, androi
 
 private fun android.graphics.Bitmap.asImageBitmapCached(): androidx.compose.ui.graphics.ImageBitmap =
     synchronized(imageBitmaps) { imageBitmaps.getOrPut(this) { this.asImageBitmap() } }
+
+private fun DrawScope.drawKeyframeDiamond(cx: Float, cy: Float, s: Float, unit: Float, marked: Boolean) {
+    fun diamond(radius: Float) = Path().apply {
+        moveTo(cx, cy - radius)
+        lineTo(cx + radius, cy)
+        lineTo(cx, cy + radius)
+        lineTo(cx - radius, cy)
+        close()
+    }
+    drawPath(diamond(s + 1.6f * unit), Color(0xFF8D8D8D))
+    drawPath(diamond(s), Color(0xFFFF9D00))
+    drawPath(diamond(s * 0.78f), Color(0xFFFFA812))
+    drawPath(diamond(s * 0.78f), Color(0xFFE07B00), style = Stroke(width = 1.2f * unit))
+    if (marked) {
+        val w = s * 1.05f
+        val h = s * 0.34f
+        drawRoundRect(
+            color = Color(0xFF0C1024),
+            topLeft = Offset(cx - w / 2f, cy - h / 2f),
+            size = Size(w, h),
+            cornerRadius = CornerRadius(h / 2f, h / 2f)
+        )
+    }
+}
