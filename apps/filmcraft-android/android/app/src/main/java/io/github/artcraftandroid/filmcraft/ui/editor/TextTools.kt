@@ -210,6 +210,47 @@ fun TextInputStrip(ed: EditorController, panel: Panel.TextInput, modifier: Modif
 }
     
 
+@Composable
+private fun AnimationTab(ed: EditorController, c: ClipInfo, st: TextStyle, apply: (TextStyle, Boolean) -> Unit) {
+    val anims = listOf(
+        "wave" to "Wave",
+        "pulse" to "Pulse",
+        "breathe" to "Breathe",
+        "float" to "Float",
+        "jitter" to "Jitter",
+        "sway" to "Sway",
+        "swing" to "Swing",
+        "flicker" to "Flicker",
+        "color_pulse" to "Color Pulse",
+        "tracking_drift" to "Tracking Drift",
+        "slow_zoom" to "Slow Zoom",
+        "karaoke_pop" to "Karaoke Pop",
+        "karaoke_bounce" to "Karaoke Bounce"
+    )
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(3),
+        modifier = Modifier.fillMaxWidth().padding(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        items(anims) { (id, label) ->
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Fc.SliderOff)
+                    .clickable {
+                        if (id in ENGINE_PRESETS) ed.applyTextPreset(c.id, id) else apply(st, false)
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(label, style = FcType.Label, color = Fc.Title, maxLines = 1)
+            }
+        }
+    }
+}
+
 private enum class StyleTab(val label: String) {
     Font("Font"), Color("Color"), Layout("Layout"), Effects("Effects"), Animation("Animation") }
 
@@ -254,7 +295,7 @@ fun TextStylePanel(ed: EditorController, c: ClipInfo, close: () -> Unit, modifie
                 StyleTab.Color -> ColorTab(st) { s, merge -> update(s, merge) }
                 StyleTab.Layout -> LayoutTab(st) { s, merge -> update(s, merge) }
                 StyleTab.Effects -> Text("Effects coming soon!", style = FcType.Body)
-                StyleTab.Animation -> Text("Animation presets: " + ENGINE_PRESETS.size, style = FcType.Body)
+                StyleTab.Animation -> AnimationTab(ed, c, st) { s, merge -> update(s, merge) }
 
                 
             }

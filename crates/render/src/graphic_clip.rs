@@ -665,6 +665,12 @@ pub fn item_layer_specs(item: &TrackItem, mt: Tick, canvas: (u32, u32)) -> Vec<(
     if let Some(meta) = item.graphic.as_deref() {
         apply_roll(meta, &mut specs, u, d, canvas);
     }
+    for (&ei, s) in idx.iter().zip(specs.iter_mut()) {
+        if let Some(e) = item.effects.get(ei) {
+            apply_drift(s, e, t, u, d, canvas);
+        }
+    }
+
     idx.into_iter().zip(specs).collect()
 }
 
@@ -717,6 +723,230 @@ pub fn render_graphic_tight(item: &TrackItem, mt: Tick, canvas: (u32, u32), m: &
         composite_raster(&mut img, r, -x0, -y0);
     }
     Some((img, x0, y0))
+}
+
+fn drift_choice(e: &EffectInstance, id: &str, t: Tick) -> u32 {
+    match e.params.get(id).map(|p| p.value_at(t)) {
+        Some(filmcraft_project::ParamValue::Choice(c)) => c,
+        Some(v) => v.as_f64().unwrap_or(0.0) as u32,
+        None => 0,
+    }
+}
+
+fn drift_f32(e: &EffectInstance, id: &str, t: Tick, def: f32) -> f32 {
+    e.params
+        .get(id)
+        .and_then(|p| p.value_at(t).as_f64())
+        .map(|v| v as f32)
+        .unwrap_or(def)
+}
+
+fn drift_word_ranges(text: &str) -> Vec<(usize, usize)> {
+    let mut out = Vec::new();
+    let mut start: Option<usize> = None;
+    for (i, c) in text.char_indices() {
+        if c.is_whitespace() {
+            if let Some(a) = start.take() {
+                out.push((a, i));
+            }
+        } else if start.is_none() {
+            start = Some(i);
+        }
+    }
+    if let Some(a) = start {
+        out.push((a, text.len()));
+    }
+    out
+}
+
+fn drift_char_ranges(text: &str) -> Vec<(usize, usize)> {
+    let mut out = Vec::new();
+    for (i, c) in text.char_indices() {
+        if !c.is_whitespace() {
+            out.push((i, i + c.len_utf8()));
+        }
+    }
+    out
+}
+
+fn apply_drift(
+    spec: &mut LayerSpec,
+    e: &EffectInstance,
+    t: Tick,
+    u: Tick,
+    d: Tick,
+    canvas: (u32, u32),
+) {
+    let preset = drift_choice(e, "drift_preset", t);
+    let in_mode = drift_choice(e, "drift_in", t);
+    let out_mode = drift_choice(e, "drift_out", t);
+    if preset == 0 && in_mode == 0 && out_mode == 0 {
+        return;
+    }
+    let scope = drift_choice(e, "drift_scope", t);
+    let speed = drift_f32(e, "drift_speed", t, 1.0).clamp(0.05, 10.0);
+    let amp = drift_f32(e, "drift_amp", t, 100.0).clamp(0.0, 400.0) / 100.0;
+    let stagger = drift_f32(e, "drift_stagger", t, 15.0).clamp(0.0, 100.0) / 100.0;
+    let in_sec = drift_f32(e, "drift_in_sec", t, 0.5).max(0.001);
+    let out_sec = drift_f32(e, "drift_out_sec", t, 0.5).max(0.001);
+
+    let u_sec = u.0 as f32 / 1_000_000.0;
+    let d_sec = (d.0.max(1) as f32) / 1_000_000.0;
+    let in_p = if in_mode != 0 { (u_sec / in_sec).clamp(0.0, 1.0) } else { 1.0 };
+    let rem_sec = (d_sec - u_sec).max(0.0);
+    let out_p = if out_mode != 0 { (rem_sec / out_sec).clamp(0.0, 1.0) } else { 1.0 };
+    let ease_in = 1.0 - (1.0 - in_p).powi(3);
+    let ease_out = out_p * out_p * (3.0 - 2.0 * out_p);
+
+    let min_dim = canvas.0.min(canvas.1) as f32;
+    let slide_d = min_dim * 0.25;
+
+    if in_mode != 0 {
+        match in_mode {
+            1 => { spec.transform.opacity *= ease_in; }
+            2 => { spec.transform.position.y += (1.0 - ease_in) as f64 * slide_d as f64; }
+            3 => { spec.transform.position.y -= (1.0 - ease_in) as f64 * slide_d as f64; }
+            4 => { spec.transform.position.x += (1.0 - ease_in) as f64 * slide_d as f64; }
+            5 => { spec.transform.position.x -= (1.0 - ease_in) as f64 * slide_d as f64; }
+            6 => {
+                let k = 0.55 + 0.45 * ease_in + 0.12 * (in_p * std::f32::consts::PI).sin();
+                spec.transform.scale.x *= k as f64;
+                spec.transform.scale.y *= k as f64;
+                spec.transform.opacity *= in_p.min(1.0);
+            }
+            7 => {
+                let k = 0.25 + 0.75 * ease_in;
+                spec.transform.scale.x *= k as f64;
+                spec.transform.scale.y *= k as f64;
+                spec.transform.opacity *= ease_in;
+            }
+            _ => {}
+        }
+    }
+    if out_mode != 0 {
+        match out_mode {
+            1 => { spec.transform.opacity *= ease_out; }
+            2 => { spec.transform.position.y -= (1.0 - ease_out) as f64 * slide_d as f64; }
+            3 => { spec.transform.position.y += (1.0 - ease_out) as f64 * slide_d as f64; }
+            4 => { spec.transform.position.x -= (1.0 - ease_out) as f64 * slide_d as f64; }
+            5 => { spec.transform.position.x += (1.0 - ease_out) as f64 * slide_d as f64; }
+            6 | 7 => {
+                let k = if out_mode == 6 { 0.4 + 0.6 * ease_out } else { 0.2 + 0.8 * ease_out };
+                spec.transform.scale.x *= k as f64;
+                spec.transform.scale.y *= k as f64;
+                spec.transform.opacity *= ease_out;
+            }
+            _ => {}
+        }
+    }
+
+    let LayerContent::Text(ref mut tp) = spec.content else { return };
+
+    if preset == 11 {
+        let prog = (u_sec / d_sec.max(0.001)).clamp(0.0, 1.0);
+        let k = 1.0 + amp * 0.18 * (prog - 0.5);
+        spec.transform.scale.x *= k as f64;
+        spec.transform.scale.y *= k as f64;
+    }
+    if preset == 0 {
+        return;
+    }
+
+    let old_runs = tp.runs.clone();
+    let ranges = if scope == 0 { drift_word_ranges(&tp.text) } else { drift_char_ranges(&tp.text) };
+    if ranges.is_empty() {
+        return;
+    }
+    let total = ranges.len() as f32;
+    let base_size = tp.size.max(1.0);
+    let amp_px = base_size * 0.25 * amp;
+
+    let mut new_runs = Vec::with_capacity(ranges.len());
+    for (idx, (start, end)) in ranges.into_iter().enumerate() {
+        let mut base = filmcraft_project::graphic_design::CharStyle::default();
+        for (r, st) in &old_runs {
+            if r.start < end && start < r.end {
+                base = base.merged(st);
+            }
+        }
+        let mut anim = filmcraft_project::graphic_design::CharStyle::default();
+        let i_f = idx as f32;
+        let phase = u_sec * speed * std::f32::consts::TAU + i_f * stagger * 2.5;
+        let mut alpha_mul = 1.0f32;
+        let mut color_mix: Option<([f32; 4], f32)> = None;
+        let karaoke_local = (u_sec / d_sec.max(0.001) * total - i_f).clamp(0.0, 1.0);
+
+        match preset {
+            1 => { anim.baseline_shift = Some(amp_px * phase.sin()); }
+            2 => {
+                let k = 1.0 + 0.25 * amp * phase.sin();
+                anim.size = Some(base_size * k.max(0.2));
+            }
+            3 => {
+                let k = 1.0 + 0.12 * amp * phase.sin();
+                anim.size = Some(base_size * k.max(0.2));
+                alpha_mul *= 0.85 + 0.15 * phase.cos();
+            }
+            4 => {
+                anim.baseline_shift = Some(amp_px * phase.sin());
+                anim.tracking = Some(amp * 60.0 * (phase * 0.7).cos());
+            }
+            5 => {
+                let n = (phase * 7.3 + i_f * 13.7).sin();
+                anim.baseline_shift = Some(amp_px * 0.6 * n);
+                anim.tracking = Some(amp * 80.0 * (n * 1.3).cos());
+            }
+            6 => {
+                anim.baseline_shift = Some(amp_px * 0.8 * phase.sin());
+                anim.tracking = Some(amp * 90.0 * phase.sin());
+            }
+            7 => {
+                anim.baseline_shift = Some(amp_px * (phase * 1.5).sin());
+                let k = 1.0 + 0.08 * amp * (phase * 1.5).cos();
+                anim.size = Some(base_size * k.max(0.2));
+            }
+            8 => {
+                let n = (i_f * 3.1 + u_sec * speed * 40.0).sin().abs();
+                alpha_mul *= 0.35 + 0.65 * n;
+            }
+            9 => {
+                let v = 0.5 + 0.5 * phase.sin();
+                color_mix = Some(([1.0, 0.62, 0.08, 1.0], v * 0.75 * amp.min(1.0)));
+            }
+            10 => {
+                anim.tracking = Some(amp * 140.0 * (u_sec * speed * 0.6 + i_f * stagger * 0.5).sin());
+            }
+            12 => {
+                let k = 1.0 + 0.45 * amp * (1.0 - karaoke_local).powi(2);
+                anim.size = Some(base_size * k.max(0.1));
+                alpha_mul *= karaoke_local.min(1.0);
+            }
+            13 => {
+                anim.baseline_shift = Some(amp_px * (karaoke_local * std::f32::consts::PI).sin());
+                alpha_mul *= karaoke_local.min(1.0);
+            }
+            _ => {}
+        }
+
+        if let Some((mc, mix)) = color_mix {
+            let base_c = base.fill.unwrap_or([1.0, 1.0, 1.0, 1.0]);
+            anim.fill = Some([
+                base_c[0] * (1.0 - mix) + mc[0] * mix,
+                base_c[1] * (1.0 - mix) + mc[1] * mix,
+                base_c[2] * (1.0 - mix) + mc[2] * mix,
+                base_c[3] * alpha_mul,
+            ]);
+        } else if (alpha_mul - 1.0).abs() > 0.001 {
+            let base_c = base.fill.unwrap_or([1.0, 1.0, 1.0, 1.0]);
+            anim.fill = Some([base_c[0], base_c[1], base_c[2], base_c[3] * alpha_mul]);
+        }
+
+        let merged = base.merged(&anim);
+        new_runs.push((start..end, merged));
+    }
+    if !new_runs.is_empty() {
+        tp.runs = new_runs;
+    }
 }
 
 #[cfg(test)]
