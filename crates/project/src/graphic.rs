@@ -127,6 +127,15 @@ fn appearance() -> Vec<ParamDef> {
         fl("shadow_distance", "Shadow Distance", 10.0, (0.0, 1000.0), (0.0, 100.0), "", A),
         fl("shadow_size", "Shadow Size", 0.0, (0.0, 1000.0), (0.0, 100.0), "", A),
         fl("shadow_blur", "Shadow Blur", 40.0, (0.0, 1000.0), (0.0, 200.0), "", A),
+        bo("glow_on", "Glow", false, A),
+        co("glow_color", "Glow Color", [1.0, 1.0, 1.0, 1.0], A),
+        fl("glow_blur", "Glow Blur", 20.0, (0.0, 1000.0), (0.0, 100.0), "", A),
+        fl("glow_opacity", "Glow Opacity", 100.0, (0.0, 100.0), (0.0, 100.0), "%", A),
+        bo("extrude_on", "Extrude", false, A),
+        co("extrude_color", "Extrude Color", [0.0, 0.0, 0.0, 1.0], A),
+        fl("extrude_depth", "Extrude Depth", 8.0, (0.0, 1000.0), (0.0, 50.0), "", A),
+        fl("extrude_angle", "Extrude Angle", 135.0, (0.0, 360.0), (0.0, 360.0), "°", A),
+        fl("extrude_darken", "Extrude Darken", 0.5, (0.0, 1.0), (0.0, 1.0), "", A),
     ]
 }
 
@@ -217,6 +226,10 @@ pub struct Appearance {
     /// (colour with opacity in alpha, padding px, corner radius px).
     pub background: Option<([f32; 4], f32, f32)>,
     pub shadow: Option<Shadow>,
+    /// (color, blur px, opacity 0..1). Drawn as a blurred copy of the cover with no offset.
+    pub glow: Option<([f32; 4], f32, f32)>,
+    /// (color, depth px, angle degrees, darken 0..1). N copies of the cover offset and darkened behind the fill.
+    pub extrude: Option<([f32; 4], f32, f32, f32)>,
 }
 
 #[derive(Clone, Debug, PartialEq)]

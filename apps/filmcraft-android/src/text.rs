@@ -446,6 +446,8 @@ fn drift_props(id: &str, k: f64) -> Option<Value> {
     let stroke = |c: &str, w: f64| json!({"stroke": true, "stroke_color": c, "stroke_width": px(w), "stroke_type": "Outer"});
     let stroke2 = |c: &str, w: f64| json!({"stroke2": true, "stroke2_color": c, "stroke2_width": px(w), "stroke2_type": "Outer"});
     let shadow = |c: &str, op: f64, ang: f64, d: f64, blur: f64| json!({"shadow": true, "shadow_color": c, "shadow_opacity": op, "shadow_angle": ang, "shadow_distance": px(d), "shadow_size": 0, "shadow_blur": px(blur)});
+    let glow = |c: &str, blur: f64, op: f64| json!({"glow_on": true, "glow_color": c, "glow_blur": px(blur), "glow_opacity": op});
+    let extrude = |c: &str, depth: f64, angle: f64, darken: f64| json!({"extrude_on": true, "extrude_color": c, "extrude_depth": px(depth), "extrude_angle": angle, "extrude_darken": darken});
     let grad = |a: &str, b: &str, ang: f64| json!({"fill_kind": "Linear Gradient", "gradient_start": a, "gradient_end": b, "gradient_angle": ang, "fill_color": a});
     let grad3 = |a: &str, m: &str, mp: f64, b: &str, ang: f64| json!({"fill_kind": "Linear Gradient", "gradient_start": a, "gradient_mid_on": true, "gradient_mid": m, "gradient_mid_pos": mp, "gradient_end": b, "gradient_angle": ang, "fill_color": a});
     let mut p = json!({
