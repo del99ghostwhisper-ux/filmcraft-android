@@ -16,6 +16,7 @@ use filmcraft_time::Tick;
 
 use crate::effect::{EffectDef, EffectInstance, EffectKind, ParamDef, ParamKind};
 use crate::keyframe::{Param, ParamValue};
+use serde::{Serialize, Deserialize};
 
 pub const TEXT_LAYER: &str = "graphic_text";
 pub const SHAPE_LAYER: &str = "graphic_shape";
@@ -204,7 +205,7 @@ pub(crate) fn layer_defs() -> Vec<EffectDef> {
 
 /// A linear fill across the layer's local bounds. Colours are sRGB-encoded straight RGBA.
 /// Angle is degrees clockwise on screen (y down); 0 runs left to right.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct LinearGradient {
     pub start: [f32; 4],
     pub end: [f32; 4],
@@ -215,7 +216,7 @@ pub struct LinearGradient {
 }
 
 /// Fill / strokes / background / shadow of a layer (colours are sRGB-encoded straight RGBA).
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Appearance {
     pub fill: Option<[f32; 4]>,
     /// Set when Fill Type is Linear Gradient. Replaces the solid fill. A text run with its own
@@ -235,7 +236,7 @@ pub struct Appearance {
     pub karaoke_progress: Option<f32>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Shadow {
     /// Colour with opacity in alpha.
     pub color: [f32; 4],
