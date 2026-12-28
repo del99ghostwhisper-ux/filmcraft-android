@@ -100,6 +100,7 @@ impl CharStyle {
             tracking: over.tracking.or(self.tracking),
             baseline_shift: over.baseline_shift.or(self.baseline_shift),
             caps: over.caps.or(self.caps),
+            pill: over.pill.or(self.pill),
         }
     }
 }
