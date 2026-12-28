@@ -470,7 +470,7 @@ fn drift_props(id: &str, k: f64) -> Option<Value> {
         "karaoke_highlight" => { merge(&mut p, font("Inter", "ExtraBold", 78.0)); merge(&mut p, stroke("#000000", 2.0)); }
         "comic" => { merge(&mut p, font("Fredoka", "Bold", 92.0)); merge(&mut p, json!({"fill_color": "#ffd640"})); merge(&mut p, stroke("#000000", 6.0)); merge(&mut p, stroke2("#ffffff", 10.0)); merge(&mut p, shadow("#000000", 100.0, 135.0, 8.0, 0.0)); }
         "fire" => { merge(&mut p, font("Anton", "Regular", 110.0)); merge(&mut p, json!({"tracking": 18.2})); merge(&mut p, grad3("#ffe678", "#ff5014", 50.0, "#780a00", 90.0)); merge(&mut p, shadow("#ff7800", 80.0, 180.0, 0.0, 22.0)); }
-        "bulky" => { merge(&mut p, font("Archivo Black", "Regular", 78.0)); merge(&mut p, json!({"align": "Left", "background": true, "background_color": "#000000", "background_opacity": 92, "background_size": px(8.0), "background_radius": px(2.0)})); }
+        "bulky" => { merge(&mut p, font("Archivo Black", "Regular", 78.0)); merge(&mut p, json!({"align": "Left"})); }
         "sticker" => { merge(&mut p, font("Plus Jakarta Sans", "ExtraBold", 80.0)); merge(&mut p, stroke("#ff3b30", 4.0)); merge(&mut p, stroke2("#ffffff", 14.0)); merge(&mut p, shadow("#000000", 35.0, 180.0, 4.0, 0.0)); }
         "glitch" => { merge(&mut p, font("DM Sans", "ExtraBold", 88.0)); }
         _ => return None,
@@ -498,7 +498,9 @@ fn word_runs(preset: &str, text: &str, k: f64) -> Vec<Value> {
     match preset {
         "one_word_colour" => words.iter().enumerate().filter(|(i, _)| i % 3 == 0)
             .map(|(_, (a, b))| json!({"start": a, "end": b, "fill": [1.0, 0.231, 0.188, 1.0]})).collect(),
-        "bulky" => words.first().map(|(a, b)| json!({"start": a, "end": b, "size": (78.0 * 1.35 * k).round()})).into_iter().collect(),
+        "word_background" => words.iter().map(|(a, b)| json!({"start": a, "end": b, "pill": [[0.898, 0.157, 0.157, 1.0], 8.0, 6.0]})).collect(),
+        "karaoke_highlight" => words.iter().map(|(a, b)| json!({"start": a, "end": b, "pill": [[0.133, 0.773, 0.369, 1.0], 8.0, 8.0]})).collect(),
+        "bulky" => words.iter().map(|(a, b)| json!({"start": a, "end": b, "pill": [[0.0, 0.0, 0.0, 0.92], 8.0, 2.0], "size": if words.first() == Some(&(a, b)) { (78.0 * 1.35 * k).round() } else { 78.0 * k }})).collect(),
         _ => Vec::new(),
     }
 }

@@ -78,6 +78,9 @@ pub struct CharStyle {
     /// 0 normal, 1 all caps, 2 small caps.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub caps: Option<u32>,
+    /// Pill (rounded rectangle) behind the word. (color, padding px, radius px).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pill: Option<([f32; 4], f32, f32)>,
 }
 
 impl CharStyle {

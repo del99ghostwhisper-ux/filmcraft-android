@@ -236,6 +236,24 @@ fn over_linear_gradient(px: &mut [f32], msk: &Mask, grad: &LinearGradient, lb: [
 }
 
 /// Solid fill, one mask per distinct colour when text runs carry their own.
+fn paint_pills(px: &mut [f32], layout: &Layout, m: &Xform, run_pills: &[Option<([f32; 4], f32, f32)>], origin: (i32, i32)) {
+    for (r, pill) in run_pills.iter().enumerate() {
+        if let Some((color, pad, radius)) = pill {
+            let rects = layout.selection_rects(r, r + 1);
+            for rect in rects {
+                let x = rect[0] - pad + origin.0 as f32;
+                let y = rect[1] - pad + origin.1 as f32;
+                let w = rect[2] - rect[0] + pad * 2.0;
+                let h = rect[3] - rect[1] + pad * 2.0;
+                let path = filmcraft_text::Path::round_rect(x, y, x + w, y + h, radius);
+                let mut mask = Mask::new(px.len() / 4, 1);
+                fill_into(&path, &mut mask, 0.0, 0.0);
+                over_mask(px, &mask, premul_linear(*color));
+            }
+        }
+    }
+}
+
 fn paint_solid(px: &mut [f32], cover: &Mask, color: [f32; 4], text: Option<&Layout>, m: &Xform, run_fills: &[Option<[f32; 4]>], origin: (i32, i32)) {
     let Some(layout) = text.filter(|_| run_fills.iter().any(Option::is_some)) else {
         over_mask(px, cover, premul_linear(color));
@@ -445,7 +463,16 @@ pub fn raster_layer(spec: &LayerSpec, m: &Xform, cw: usize, ch: usize) -> Option
         LayerContent::Text(t) => t.runs.iter().map(|(_, s)| s.fill).collect(),
         _ => Vec::new(),
     };
-    if let Some(grad) = &ap.gradient
+        let run_pills: Vec<Option<([f32; 4], f32, f32)>> = match &spec.content {
+            LayerContent::Text(t) => t.runs.iter().map(|(_, s)| s.pill).collect(),
+            _ => Vec::new(),
+        };
+    if run_pills.iter().any(Option::is_some) {
+            if let Some(layout) = &text {
+                paint_pills(&mut px, layout, m, &run_pills, (x0, y0));
+            }
+        }
+        if let Some(grad) = &ap.gradient
         && let Some(inv) = invert_xform(m)
     {
         if run_fills.iter().any(Option::is_some)
