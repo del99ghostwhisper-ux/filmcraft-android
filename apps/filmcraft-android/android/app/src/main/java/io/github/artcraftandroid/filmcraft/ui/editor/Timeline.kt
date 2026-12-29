@@ -319,33 +319,33 @@ fun Timeline(ed: EditorController, modifier: Modifier = Modifier, compact: Boole
                         Canvas(Modifier.size(18.dp)) {
                             val w = size.width
                             val h = size.height
-                            val sw = 2.2f * density
+                            val swA = size.minDimension * 0.09f
+                            val swC = size.minDimension * 0.075f
                             val orange = Color(0xFFFF8A00)
                             val green = Color(0xFF9CCC65)
                             val axis = Path().apply {
-                                moveTo(w * 0.78f, h * 0.12f)
-                                lineTo(w * 0.78f, h * 0.82f)
-                                lineTo(w * 0.16f, h * 0.82f)
+                                moveTo(w * 0.80f, h * 0.10f)
+                                lineTo(w * 0.80f, h * 0.86f)
+                                lineTo(w * 0.13f, h * 0.86f)
                             }
                             drawPath(
-                                axis,
-                                orange,
+                                axis, orange,
                                 style = Stroke(
-                                    width = sw,
+                                    width = swA,
                                     cap = androidx.compose.ui.graphics.StrokeCap.Round,
                                     join = androidx.compose.ui.graphics.StrokeJoin.Round
                                 )
                             )
                             val curve = Path().apply {
-                                moveTo(w * 0.18f, h * 0.72f)
-                                cubicTo(w * 0.32f, h * 0.50f, w * 0.45f, h * 0.56f, w * 0.54f, h * 0.48f)
-                                cubicTo(w * 0.62f, h * 0.40f, w * 0.68f, h * 0.22f, w * 0.74f, h * 0.14f)
+                                moveTo(w * 0.17f, h * 0.80f)
+                                cubicTo(w * 0.24f, h * 0.76f, w * 0.28f, h * 0.50f, w * 0.40f, h * 0.51f)
+                                cubicTo(w * 0.48f, h * 0.52f, w * 0.47f, h * 0.60f, w * 0.54f, h * 0.57f)
+                                cubicTo(w * 0.64f, h * 0.52f, w * 0.64f, h * 0.32f, w * 0.70f, h * 0.18f)
                             }
                             drawPath(
-                                curve,
-                                green,
+                                curve, green,
                                 style = Stroke(
-                                    width = sw,
+                                    width = swC,
                                     cap = androidx.compose.ui.graphics.StrokeCap.Round,
                                     join = androidx.compose.ui.graphics.StrokeJoin.Round
                                 )
