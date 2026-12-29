@@ -50,14 +50,13 @@ impl GpuCompositor {
             power_preference: wgpu::PowerPreference::HighPerformance,
             compatible_surface: None,
             force_fallback_adapter: false,
-        }))
-        .ok()?;
+        }))?;
+        
         let descriptor = wgpu::DeviceDescriptor {
             label: Some("filmcraft-gpu"),
             required_features: wgpu::Features::empty(),
             required_limits: wgpu::Limits::default(),
             memory_hints: wgpu::MemoryHints::default(),
-            trace: wgpu::Trace::Off,
         };
         let (device, queue) = pollster::block_on(adapter.request_device(&descriptor)).ok()?;
 
@@ -305,8 +304,9 @@ impl GpuCompositor {
                 let _ = tx.send(result);
             },
         );
-        self.device.poll(wgpu::Maintain::Wait);
+        let _ = self.device.poll(wgpu::Maintain::Wait);
         let bytes = rx.recv().ok()?.ok()?;
+
 
         let mut px = Vec::with_capacity(width as usize * height as usize * 4);
         for row in 0..height as usize {
