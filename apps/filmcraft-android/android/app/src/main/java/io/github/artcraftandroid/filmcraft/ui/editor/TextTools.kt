@@ -213,19 +213,19 @@ fun TextInputStrip(ed: EditorController, panel: Panel.TextInput, modifier: Modif
 @Composable
 private fun AnimationTab(ed: EditorController, c: ClipInfo, st: TextStyle, apply: (TextStyle, Boolean) -> Unit) {
     val anims = listOf(
-        "wave" to "Wave",
-        "pulse" to "Pulse",
-        "breathe" to "Breathe",
-        "float" to "Float",
-        "jitter" to "Jitter",
-        "sway" to "Sway",
-        "swing" to "Swing",
-        "flicker" to "Flicker",
-        "color_pulse" to "Color Pulse",
-        "tracking_drift" to "Tracking Drift",
-        "slow_zoom" to "Slow Zoom",
+        "impact" to "Impact",
+        "pop" to "Pop",
+        "neon" to "Neon",
+        "hormozi" to "Hormozi",
+        "one_word_colour" to "One Word Colour",
+        "word_background" to "Word Background",
         "karaoke_pop" to "Karaoke Pop",
-        "karaoke_bounce" to "Karaoke Bounce"
+        "karaoke_highlight" to "Karaoke Highlight",
+        "comic" to "Comic",
+        "fire" to "Fire",
+        "bulky" to "Bulky",
+        "sticker" to "Sticker",
+        "glitch" to "Glitch"
     )
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),
