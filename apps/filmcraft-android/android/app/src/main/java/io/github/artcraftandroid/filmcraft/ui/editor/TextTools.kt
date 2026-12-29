@@ -213,16 +213,75 @@ fun TextInputStrip(ed: EditorController, panel: Panel.TextInput, modifier: Modif
 @Composable
 private fun AnimationTab(ed: EditorController, c: ClipInfo, st: TextStyle, apply: (TextStyle, Boolean) -> Unit) {
     var mode by remember { mutableStateOf("entrada") }
+    
     val entradaAnims = listOf(
-        "wave" to "Wave", "pulse" to "Pulse", "breathe" to "Breathe",
-        "float" to "Float", "jitter" to "Jitter", "sway" to "Sway"
+        "fade_in" to "Fade in",
+        "slide_down" to "Slide Down",
+        "slide_left" to "Slide Left",
+        "slide_right" to "Slide Right",
+        "slide_up" to "Slide Up",
+        "zoom_out" to "Zoom out",
+        "zoom_in" to "Zoom in",
+        "colour_wave" to "Colour wave",
+        "wipe" to "Wipe",
+        "drop_in" to "Drop in",
+        "spin" to "Spin",
+        "flip" to "Flip",
+        "rain" to "Raining",
+        "converge" to "Converge",
+        "pop" to "Pop",
+        "blur_in" to "Blur in",
+        "typewriter" to "Typewriter",
+        "rise" to "Rise",
+        "bounce" to "Bounce",
+        "fade_up" to "Fade up",
+        "snap" to "Snap together",
+        "rubber_stamp" to "Rubber stamp",
+        "blur_word" to "Blur by word",
+        "glitch" to "Glitch",
+        "skew_slide" to "Skew slide",
+        "squash_stretch" to "Squash & stretch",
+        "flicker_on" to "Flicker on",
+        "fast_lane" to "Fast lane",
+        "boing" to "Boing",
+        "open" to "OPEN"
     )
+    
     val salidaAnims = listOf(
-        "swing" to "Swing", "flicker" to "Flicker", "color_pulse" to "Color Pulse",
-        "tracking_drift" to "Tracking Drift", "slow_zoom" to "Slow Zoom",
-        "karaoke_bounce" to "Karaoke Bounce"
+        "fade_out" to "Fade out",
+        "slide_down_out" to "Slide Down",
+        "slide_left_out" to "Slide Left",
+        "slide_right_out" to "Slide Right",
+        "slide_up_out" to "Slide Up",
+        "zoom_out_out" to "Zoom out",
+        "zoom_in_out" to "Zoom in",
+        "colour_wave_out" to "Colour wave",
+        "wipe_out" to "Wipe",
+        "drop_out" to "Drop",
+        "spin_out" to "Spin",
+        "flip_out" to "Flip",
+        "rain_out" to "Raining",
+        "converge_out" to "Converge",
+        "pop_out" to "Pop",
+        "blur_out" to "Blur",
+        "typewriter_out" to "Typewriter",
+        "rise_out" to "Rise",
+        "bounce_out" to "Bounce",
+        "fade_up_out" to "Fade up",
+        "snap_out" to "Snap",
+        "rubber_stamp_out" to "Rubber stamp",
+        "blur_word_out" to "Blur by word",
+        "glitch_out" to "Glitch",
+        "skew_slide_out" to "Skew slide",
+        "squash_stretch_out" to "Squash & stretch",
+        "flicker_on_out" to "Flicker on",
+        "fast_lane_out" to "Fast lane",
+        "boing_out" to "Boing",
+        "open_out" to "OPEN"
     )
+    
     val anims = if (mode == "entrada") entradaAnims else salidaAnims
+    
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -240,7 +299,7 @@ private fun AnimationTab(ed: EditorController, c: ClipInfo, st: TextStyle, apply
             }
         }
         LazyVerticalGrid(columns = GridCells.Fixed(3),
-            modifier = Modifier.fillMaxWidth().height(200.dp).padding(horizontal = 12.dp),
+            modifier = Modifier.fillMaxWidth().height(280.dp).padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(anims) { (id, label) ->
