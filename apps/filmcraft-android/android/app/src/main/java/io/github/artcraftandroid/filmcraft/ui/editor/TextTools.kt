@@ -212,45 +212,53 @@ fun TextInputStrip(ed: EditorController, panel: Panel.TextInput, modifier: Modif
 
 @Composable
 private fun AnimationTab(ed: EditorController, c: ClipInfo, st: TextStyle, apply: (TextStyle, Boolean) -> Unit) {
-    val anims = listOf(
-        "impact" to "Impact",
-        "pop" to "Pop",
-        "neon" to "Neon",
-        "hormozi" to "Hormozi",
-        "one_word_colour" to "One Word Colour",
-        "word_background" to "Word Background",
-        "karaoke_pop" to "Karaoke Pop",
-        "karaoke_highlight" to "Karaoke Highlight",
-        "comic" to "Comic",
-        "fire" to "Fire",
-        "bulky" to "Bulky",
-        "sticker" to "Sticker",
-        "glitch" to "Glitch"
+    var mode by remember { mutableStateOf("entrada") }
+    val entradaAnims = listOf(
+        "wave" to "Wave", "pulse" to "Pulse", "breathe" to "Breathe",
+        "float" to "Float", "jitter" to "Jitter", "sway" to "Sway"
     )
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(3),
-        modifier = Modifier.fillMaxWidth().padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        items(anims) { (id, label) ->
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(Fc.SliderOff)
-                    .clickable {
-                        if (id in ENGINE_PRESETS) ed.applyTextPreset(c.id, id) else apply(st, false)
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(label, style = FcType.Label, color = Fc.Title, maxLines = 1)
+    val salidaAnims = listOf(
+        "swing" to "Swing", "flicker" to "Flicker", "color_pulse" to "Color Pulse",
+        "tracking_drift" to "Tracking Drift", "slow_zoom" to "Slow Zoom",
+        "karaoke_bounce" to "Karaoke Bounce"
+    )
+    val anims = if (mode == "entrada") entradaAnims else salidaAnims
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(modifier = Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(8.dp))
+                .background(if (mode == "entrada") Fc.Accent else Fc.SliderOff)
+                .clickable { mode = "entrada" },
+                contentAlignment = Alignment.Center) {
+                Text("Entrada", style = FcType.Label, color = Fc.Title)
             }
+            Box(modifier = Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(8.dp))
+                .background(if (mode == "salida") Fc.Accent else Fc.SliderOff)
+                .clickable { mode = "salida" },
+                contentAlignment = Alignment.Center) {
+                Text("Salida", style = FcType.Label, color = Fc.Title)
+            }
+        }
+        LazyVerticalGrid(columns = GridCells.Fixed(3),
+            modifier = Modifier.fillMaxWidth().height(200.dp).padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(anims) { (id, label) ->
+                Box(modifier = Modifier.fillMaxWidth().height(52.dp)
+                    .clip(RoundedCornerShape(10.dp)).background(Fc.SliderOff)
+                    .clickable { if (id in ENGINE_PRESETS) ed.applyTextPreset(c.id, id) else apply(st, false) },
+                    contentAlignment = Alignment.Center) {
+                    Text(label, style = FcType.Label, color = Fc.Title, maxLines = 1)
+                }
+            }
+        }
+        Box(modifier = Modifier.fillMaxWidth().padding(12.dp).height(44.dp)
+            .clip(RoundedCornerShape(10.dp)).background(Fc.SliderOff),
+            contentAlignment = Alignment.Center) {
+            Text("Importar...", style = FcType.Label, color = Fc.Title)
         }
     }
 }
-
 private enum class StyleTab(val label: String) {
     Font("Font"), Color("Color"), Layout("Layout"), Effects("Effects"), Animation("Animation") }
 
