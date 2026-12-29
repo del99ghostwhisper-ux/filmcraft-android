@@ -848,14 +848,18 @@ fn apply_drift(
         spec.transform.scale.x *= k as f64;
         spec.transform.scale.y *= k as f64;
     }
-    if preset == 0 {
+    if preset == 0 || preset == 11 {
         return;
     }
 
     let old_runs = tp.runs.clone();
-    let ranges = if scope == 0 { drift_word_ranges(&tp.text) } else { drift_char_ranges(&tp.text) };
+    let mut ranges = if scope == 0 { drift_word_ranges(&tp.text) } else { drift_char_ranges(&tp.text) };
     if ranges.is_empty() {
         return;
+    }
+    for k in 0..ranges.len() {
+        let nx = if k + 1 < ranges.len() { ranges[k + 1].0 } else { tp.text.len() };
+        ranges[k].1 = nx;
     }
     let total = ranges.len() as f32;
     let base_size = tp.size.max(1.0);
@@ -880,11 +884,11 @@ fn apply_drift(
             1 => { anim.baseline_shift = Some(amp_px * phase.sin()); }
             2 => {
                 let k = 1.0 + 0.25 * amp * phase.sin();
-                anim.size = Some(base_size * k.max(0.2));
+                anim.size = Some(base.size.unwrap_or(base_size) * k.max(0.2));
             }
             3 => {
                 let k = 1.0 + 0.12 * amp * phase.sin();
-                anim.size = Some(base_size * k.max(0.2));
+                anim.size = Some(base.size.unwrap_or(base_size) * k.max(0.2));
                 alpha_mul *= 0.85 + 0.15 * phase.cos();
             }
             4 => {
@@ -903,7 +907,7 @@ fn apply_drift(
             7 => {
                 anim.baseline_shift = Some(amp_px * (phase * 1.5).sin());
                 let k = 1.0 + 0.08 * amp * (phase * 1.5).cos();
-                anim.size = Some(base_size * k.max(0.2));
+                anim.size = Some(base.size.unwrap_or(base_size) * k.max(0.2));
             }
             8 => {
                 let n = (i_f * 3.1 + u_sec * speed * 40.0).sin().abs();
@@ -918,7 +922,7 @@ fn apply_drift(
             }
             12 => {
                 let k = 1.0 + 0.45 * amp * (1.0 - karaoke_local).powi(2);
-                anim.size = Some(base_size * k.max(0.1));
+                anim.size = Some(base.size.unwrap_or(base_size) * k.max(0.1));
                 alpha_mul *= karaoke_local.min(1.0);
             }
             13 => {
