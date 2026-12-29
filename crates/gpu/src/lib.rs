@@ -58,7 +58,7 @@ impl GpuCompositor {
             required_limits: wgpu::Limits::default(),
             memory_hints: wgpu::MemoryHints::default(),
         };
-        let (device, queue) = pollster::block_on(adapter.request_device(&descriptor)).ok()?;
+        let (device, queue) = pollster::block_on(adapter.request_device(&descriptor, None)).ok()?;
 
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("filmcraft-gpu"),
