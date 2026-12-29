@@ -393,6 +393,9 @@ private fun PresetsTab(ed: EditorController, c: ClipInfo, st: TextStyle, apply: 
         }
     }
 
+    // Estado de selección por ID (no por comparación de estilos)
+    var selectedId by remember { mutableStateOf("") }
+
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),
         modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -400,16 +403,13 @@ private fun PresetsTab(ed: EditorController, c: ClipInfo, st: TextStyle, apply: 
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         items(items, key = { it.first.id.ifEmpty { "none" } }) { (preset, s) ->
-            val selected = s.font == st.font &&
-                s.color == st.color &&
-                s.background == st.background &&
-                s.stroke == st.stroke &&
-                s.shadow == st.shadow
+            val selected = preset.id == selectedId
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(role = Role.RadioButton) {
+                        selectedId = preset.id
                         if (preset.id in ENGINE_PRESETS) ed.applyTextPreset(c.id, preset.id) else apply(s)
                     }
 
@@ -459,8 +459,6 @@ private fun PresetsTab(ed: EditorController, c: ClipInfo, st: TextStyle, apply: 
         }
     }
 }
-
-/** A Compose family for an engine font name: the app's Inter, else the phone's matching face. */
 fun familyFor(name: String): FontFamily = when {
     name.equals("Inter", ignoreCase = true) -> Inter
     name.contains("Mono", ignoreCase = true) -> FontFamily.Monospace
