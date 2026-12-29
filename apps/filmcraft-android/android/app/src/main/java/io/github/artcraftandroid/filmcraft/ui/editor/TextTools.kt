@@ -305,7 +305,7 @@ private fun AnimationTab(ed: EditorController, c: ClipInfo, st: TextStyle, apply
             items(anims) { (id, label) ->
                 Box(modifier = Modifier.fillMaxWidth().height(52.dp)
                     .clip(RoundedCornerShape(10.dp)).background(Fc.SliderOff)
-                    .clickable { if (id in ENGINE_PRESETS) ed.applyTextPreset(c.id, id) else apply(st, false) },
+                    .clickable { val baseId = id.removeSuffix("_out"); if (baseId in ENGINE_PRESETS) ed.applyTextPreset(c.id, baseId) else apply(st, false) },
                     contentAlignment = Alignment.Center) {
                     Text(label, style = FcType.Label, color = Fc.Title, maxLines = 1)
                 }
@@ -384,6 +384,12 @@ private val ENGINE_PRESETS = setOf(
     "wave", "pulse", "breathe", "float", "jitter", "sway", "swing", "flicker", "color_pulse", "tracking_drift", "slow_zoom", "karaoke_bounce",
     "impact", "pop", "neon", "hormozi", "one_word_colour", "word_background",
     "karaoke_pop", "karaoke_highlight", "comic", "fire", "bulky", "sticker", "glitch",
+    "fade", "slide_down", "slide_up", "slide_left", "slide_right",
+    "zoom_in", "zoom_out", "colour_wave", "wipe", "drop",
+    "spin", "flip", "rain", "converge", "blur",
+    "typewriter", "type_blur", "rise", "bounce", "fade_up",
+    "snap", "rubber_stamp", "blur_word", "glitch", "skew_slide",
+    "squash_stretch", "flicker", "focus", "open",
 )
 
 private val DRIFT_TEXT_PRESETS = listOf(
