@@ -11,3 +11,7 @@ workspace = true
 
 [dependencies]
 wgpu = { workspace = true }
+filmcraft-frame = { workspace = true }
+filmcraft-geom = { workspace = true }
+filmcraft-render = { workspace = true }
+pollster = "0.3"
