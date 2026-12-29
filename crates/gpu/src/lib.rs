@@ -296,9 +296,17 @@ impl GpuCompositor {
         self.queue.submit(Some(encoder.finish()));
 
         let slice = readback.slice(..);
-        let bytes =
-            pollster::block_on(wgpu::util::DownloadBuffer::read_buffer(&self.device, &self.queue, &slice))
-                .ok()?;
+        let (tx, rx) = std::sync::mpsc::channel();
+        wgpu::util::DownloadBuffer::read_buffer(
+            &self.device,
+            &self.queue,
+            &slice,
+            move |result| {
+                let _ = tx.send(result);
+            },
+        );
+        self.device.poll(wgpu::Maintain::Wait);
+        let bytes = rx.recv().ok()?.ok()?;
 
         let mut px = Vec::with_capacity(width as usize * height as usize * 4);
         for row in 0..height as usize {
