@@ -1,0 +1,13 @@
+[package]
+name = "filmcraft-gpu"
+description = "GPU compositor (wgpu) for FilmCraft: off-screen execution of FramePlan layers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+wgpu = { workspace = true }
