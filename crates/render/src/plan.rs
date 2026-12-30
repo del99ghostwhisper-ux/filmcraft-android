@@ -75,7 +75,6 @@ impl PlanLayer {
     }
 }
 
-#[derive(Clone)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct DeviceCaps(pub u32);
 impl DeviceCaps {
