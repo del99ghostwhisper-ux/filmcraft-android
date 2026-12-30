@@ -56,6 +56,7 @@ pub struct PlanLayer {
 pub struct LayerFx {
     pub size: (u32, u32),
     pub decimation: u32,
+    pub turns: f32,
     pub ops: Vec<FxOp>,
 }
 
@@ -75,6 +76,13 @@ impl PlanLayer {
 }
 
 #[derive(Clone)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct DeviceCaps(pub u32);
+impl DeviceCaps {
+    pub const NONE: Self = Self(0);
+    pub fn adjusts(&self, _w: usize, _h: usize) -> bool { false }
+}
+
 pub enum FramePlan {
     /// Draw these layers over black.
     Layers { width: usize, height: usize, layers: Vec<PlanLayer> },
@@ -87,12 +95,14 @@ pub enum FramePlan {
 #[derive(Clone)]
 pub enum PlanStep {
     Layers(Vec<PlanLayer>),
+    Adjust { ops: Vec<FxOp> },
     /// Inputs are isolated clip canvases; transition result composites Normal over lower tracks.
     Transition {
         inputs: [Vec<PlanLayer>; 2],
         effect: filmcraft_project::EffectInstance,
         progress: f32,
         scale: f32,
+        blend: Blend,
     },
 }
 
@@ -132,7 +142,7 @@ impl PlanStack {
             return;
         }
         self.layers = self.layers.saturating_add(added);
-        self.steps.push(PlanStep::Transition { inputs, effect, progress, scale });
+        self.steps.push(PlanStep::Transition { inputs, effect, progress, scale, blend: Blend::Normal });
     }
 
     fn into_layers(self, width: usize, height: usize) -> Option<Vec<PlanLayer>> {
@@ -170,6 +180,7 @@ impl FramePlan {
                 .map(|s| match s {
                     PlanStep::Layers(ls) => layers(ls),
                     PlanStep::Transition { inputs, .. } => inputs.iter().map(|ls| layers(ls)).sum(),
+                    PlanStep::Adjust { .. } => 0,
                 })
                 .sum(),
         }
@@ -186,6 +197,7 @@ impl FramePlan {
                 .map(|s| match s {
                     PlanStep::Layers(ls) => layer_side(ls),
                     PlanStep::Transition { inputs, .. } => inputs.iter().map(|ls| layer_side(ls)).max().unwrap_or(0),
+                    PlanStep::Adjust { .. } => 0,
                 })
                 .fold((*width).max(*height), usize::max),
         }
@@ -501,7 +513,7 @@ fn push_item(sc: Scene, item: &TrackItem, extra_opacity: f32, blend: Option<Blen
                 let m = Affine::scale(opts.scale as f64, opts.scale as f64)
                     .then_apply(&motion)
                     .then_apply(&Affine::scale(1.0 / px_scale as f64, 1.0 / px_scale as f64));
-                let fx = LayerFx { size: (lw as u32, lh as u32), decimation: n as u32, ops };
+                let fx = LayerFx { size: (lw as u32, lh as u32), decimation: n as u32, turns: 0.0, ops };
                 out.push(PlanLayer { frame, matrix: m, opacity: op * extra_opacity, blend: bl, fx: Some(Arc::new(fx)), input });
                 return;
             }
@@ -556,14 +568,15 @@ pub fn execute_cpu(plan: &FramePlan) -> crate::Image {
             for step in steps {
                 match step {
                     PlanStep::Layers(layers) => execute_layers(&mut canvas, layers),
-                    PlanStep::Transition { inputs, effect, progress, scale } => {
+                    PlanStep::Adjust { ops } => { for op in ops { op.apply(&mut canvas); } }
+                    PlanStep::Transition { inputs, effect, progress, scale, blend } => {
                         let [a, b] = inputs.each_ref().map(|layers| {
                             let mut input = crate::Image::new(*width, *height);
                             execute_layers(&mut input, layers);
                             input
                         });
                         let mixed = crate::transitions::apply_scaled(effect, &a, &b, *progress, *scale);
-                        crate::blend::composite(&mut canvas, &mixed, 1.0, Blend::Normal);
+                        crate::blend::composite(&mut canvas, &mixed, 1.0, *blend);
                     }
                 }
             }
