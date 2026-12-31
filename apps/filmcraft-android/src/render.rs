@@ -3,7 +3,7 @@
 //! thumbnails and audio can be made on any number of threads while edits go on. Take a new one
 //! when the timeline's revision changes.
 
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use filmcraft_engine::Session;
@@ -28,15 +28,11 @@ pub struct CancelToken {
     flag: Arc<AtomicBool>,
 }
 
-<<<<<<< Updated upstream
-=======
-fn export_renderer() -> &'static std::sync::Mutex<Option<filmcraft_gpu::ExportRenderer>> {
-    static GPU: OnceLock<std::sync::Mutex<Option<filmcraft_gpu::ExportRenderer>>> = OnceLock::new();
-    GPU.get_or_init(|| std::sync::Mutex::new(filmcraft_gpu::ExportRenderer::new()))
+fn gpu_compositor() -> Option<&'static filmcraft_gpu::GpuCompositor> {
+    static GPU: OnceLock<Option<filmcraft_gpu::GpuCompositor>> = OnceLock::new();
+    GPU.get_or_init(filmcraft_gpu::GpuCompositor::new).as_ref()
 }
 
-
->>>>>>> Stashed changes
 #[uniffi::export]
 impl CancelToken {
     #[uniffi::constructor]
@@ -159,37 +155,24 @@ impl Renderer {
         let t = self.rate.snap(Tick(time.max(0)));
         let scale = scale_for(self.width.max(self.height), max_side);
         let provider = self.provider();
-<<<<<<< Updated upstream
-        let img = guarded(&cancel, || {
-            filmcraft_media::cancel::with_draft(draft, || {
-                filmcraft_render::render_sequence(&self.project, self.seq, t, RenderOptions { scale, captions: true, ..Default::default() }, &provider)
-=======
         let opts = RenderOptions { scale, captions: true, ..Default::default() };
-        let frame = guarded(&cancel, || {
+        let plan = guarded(&cancel, || {
             filmcraft_media::cancel::with_draft(draft, || {
-                if let Ok(mut guard) = export_renderer().lock() {
-                    if let Some(renderer) = guard.as_mut() {
-                        if let Some((w, h, px)) = renderer.render_rgba8(&self.project, self.seq, t, opts, &provider) {
-                            return Frame { width: w as u32, height: h as u32, time: t.0, rgba: px };
-                        }
-                    }
-                }
-                let plan = filmcraft_render::plan::plan_frame(&self.project, self.seq, t, opts, &provider);
-                let img = filmcraft_render::plan::execute_cpu(&plan);
-                frame_of(&img, t.0)
->>>>>>> Stashed changes
+                filmcraft_render::plan::plan_frame(&self.project, self.seq, t, opts, &provider)
             })
         });
         if cancel.as_ref().is_some_and(|c| c.is_cancelled()) {
             return Err(MobileError::Render("cancelled".into()));
         }
-<<<<<<< Updated upstream
+        let img = guarded(&cancel, || {
+            filmcraft_media::cancel::with_draft(draft, || {
+                gpu_compositor()
+                    .and_then(|gpu| gpu.render(&plan))
+                    .unwrap_or_else(|| filmcraft_render::plan::execute_cpu(&plan))
+            })
+        });
         Ok(frame_of(&img, t.0))
-=======
-        Ok(frame)
->>>>>>> Stashed changes
     }
-
 
     /// A still of project item `item` at media time `time`, long side at most `max_side` (for
     /// the timeline's filmstrips and pickers).
