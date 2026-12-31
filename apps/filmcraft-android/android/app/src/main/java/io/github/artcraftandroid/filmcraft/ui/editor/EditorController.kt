@@ -530,6 +530,44 @@ class EditorController(
         }
     }
 
+
+    /** Cambia solo la escala horizontal (SX). Fuerza Uniform Scale a OFF. */
+    fun setScaleXAtPlayhead(scaleWidthPercent: Float, keyframe: Boolean = true, merge: Boolean = true) = withSelected { c ->
+        val tick = playhead.coerceIn(c.start, c.start + c.duration)
+        val mediaTick = tick - c.start
+        if (keyframe) {
+            val mark = c.id to mediaTick
+            if (!keyframeMarks.contains(mark)) {
+                keyframeMarks.add(mark)
+                saveKeyframesSoon()
+            }
+        }
+        runCatching {
+            edit {
+                execute("effects.setParam", "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"uniform_scale\",\"value\":false}")
+                execute("effects.setParam", "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale_width\",\"value\":${scaleWidthPercent},\"keyframe\":${keyframe},\"merge\":${merge},\"time\":${mediaTick}}")
+            }
+        }
+    }
+
+    /** Cambia solo la escala vertical (SY). Fuerza Uniform Scale a OFF. */
+    fun setScaleYAtPlayhead(scalePercent: Float, keyframe: Boolean = true, merge: Boolean = true) = withSelected { c ->
+        val tick = playhead.coerceIn(c.start, c.start + c.duration)
+        val mediaTick = tick - c.start
+        if (keyframe) {
+            val mark = c.id to mediaTick
+            if (!keyframeMarks.contains(mark)) {
+                keyframeMarks.add(mark)
+                saveKeyframesSoon()
+            }
+        }
+        runCatching {
+            edit {
+                execute("effects.setParam", "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"uniform_scale\",\"value\":false}")
+                execute("effects.setParam", "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale\",\"value\":${scalePercent},\"keyframe\":${keyframe},\"merge\":${merge},\"time\":${mediaTick}}")
+            }
+        }
+    }
     fun saveKeyframesSoon() = saveKeyframesNow()
 
     fun deleteKeyframeAt(cid: ULong, tick: Long) {
@@ -543,6 +581,7 @@ class EditorController(
                 runCatching {
                     edit {
                         execute("effects.deleteKeyframe", "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale\",\"mediaTime\":${mediaTick}}")
+                        execute("effects.deleteKeyframe", "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale_width\",\"mediaTime\":${mediaTick}}")
                         execute("effects.deleteKeyframe", "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"rotation\",\"mediaTime\":${mediaTick}}")
                         execute("effects.deleteKeyframe", "{\"clip\":${c.id},\"effect\":\"opacity\",\"param\":\"opacity\",\"mediaTime\":${mediaTick}}")
                     }
@@ -576,6 +615,7 @@ class EditorController(
                     val op = c.opacity.toDouble()
                     val opPct = if (op <= 1.0) op * 100.0 else op
                     execute("effects.setParam", "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale\",\"value\":${scalePct},\"keyframe\":true,\"time\":${mediaTick}}")
+                    execute("effects.setParam", "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"scale_width\",\"value\":${scalePct},\"keyframe\":true,\"time\":${mediaTick}}")
                     execute("effects.setParam", "{\"clip\":${c.id},\"effect\":\"motion\",\"param\":\"rotation\",\"value\":${rot},\"keyframe\":true,\"time\":${mediaTick}}")
                     execute("effects.setParam", "{\"clip\":${c.id},\"effect\":\"opacity\",\"param\":\"opacity\",\"value\":${opPct},\"keyframe\":true,\"time\":${mediaTick}}")
                 }

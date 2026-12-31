@@ -94,6 +94,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.widthIn
 
 
+
 /** The strip on top of the keyboard where text is typed: a field and a round check. */
 @Composable
 fun TextInputStrip(ed: EditorController, panel: Panel.TextInput, modifier: Modifier = Modifier) {
